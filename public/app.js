@@ -582,7 +582,21 @@ function renderWork(work) {
   $('#hos-work-core-specs').hidden=![work.yearMade,work.dimensions,work.material,work.acquisitionMethod].some(Boolean);
   const description=$('#hos-work-description');
   description.textContent=story.works?.[work.id]?.editorialShort || work.description || '';
-  const essayHost=$('#hos-work-story');essayHost.replaceChildren();essayHost.hidden=true;
+  const artistStatement=story.works?.[work.id]?.artistStatement;
+  const essayHost=$('#hos-work-story');
+  essayHost.replaceChildren();
+  essayHost.hidden=!artistStatement;
+  if(artistStatement){
+    const title=el('h2','', 'In the artist’s words');
+    title.id='hos-work-artist-statement-heading';
+    essayHost.setAttribute('aria-labelledby',title.id);
+    const statement=el('div','hos-artist-statement-body');
+    for(const paragraph of artistStatement.paragraphs || [])statement.append(el('p','',paragraph));
+    const credit=el('div','hos-artist-statement-attribution');
+    credit.append(el('span','hos-artist-statement-name',artistStatement.artist),
+      el('span','hos-artist-statement-note',artistStatement.editorialNote||''));
+    essayHost.append(el('div','hos-eyebrow','THE ARTIST’S PERSPECTIVE'),title,statement,credit);
+  }else essayHost.removeAttribute('aria-labelledby');
   const compactSpecs=$('#hos-work-short-specs');
   compactSpecs.textContent=[stoneLabel(work),work.dimensions].filter(Boolean).join('  ·  ');
   compactSpecs.hidden=!compactSpecs.textContent;
