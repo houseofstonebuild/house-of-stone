@@ -924,10 +924,16 @@ async function start() {
   if(directCollectionEntry)$('#hos-home-collection-title')?.closest('[data-reveal]')?.setAttribute('data-revealed','true');
   route(routePath(),false);
   if(directCollectionEntry){
-    // The collection is already first in document flow; never scroll to reach it.
+    // Keep the hero in normal document flow. Jump while the page is hidden,
+    // then reveal it at the collection with no visible scroll animation.
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     const heading=$('#hos-home-collection-title');
-    heading?.setAttribute('tabindex','-1');
-    heading?.focus({preventScroll:true});
+    if(heading){
+      heading.scrollIntoView({behavior:'instant',block:'start'});
+      heading.setAttribute('tabindex','-1');
+      heading.focus({preventScroll:true});
+    }
+    document.documentElement.removeAttribute('data-collection-entry');
     syncHeader();
   }else scrollToHash();
   root.dataset.ready='true';
