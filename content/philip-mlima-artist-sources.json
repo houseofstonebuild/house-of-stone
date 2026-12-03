@@ -1,0 +1,24 @@
+{
+  "sourceNote": "Owner-supplied PDF My name is Phil_031542.pdf, page 1, and forwarded WhatsApp account of The Old Man (IMG_8955.jpeg), received 2 December 2026. Artist identifies himself as Philip Mlima, formerly catalogued as Philip Mlimu. Retain existing artist ID and URL. Eagle is a work described in the autobiography, not a new collection listing. Birth and artistic chronology are reported by the artist; his inspiration from Jerald Takawira is not a claim of apprenticeship.",
+  "profile": {
+    "name": "Philip Mlima",
+    "legacyName": "Philip Mlimu",
+    "kind": "artist-supplied",
+    "introduction": "Philip Mlima works in the Shona stone-sculpture tradition, carving human figures, birds and animals that express wisdom, strength, freedom and pride.",
+    "biography": "Philip Mlima was born in Zimbabwe in January 1980 and lives with his family in Ruwa. He discovered stone sculpture in 1986, watching sculptors transform rough rock into expressive forms. He was particularly inspired by Jerald Takawira, whose work showed him that stone could tell stories and carry the spirit of a people. That early fascination led him to learn, practise and carve for himself.\n\nMlima describes his approach as rooted in Shona sculpture. He works by hand with natural stone, predominantly black serpentine, taking time to discover the form within each piece. Birds, animals and human figures are recurring subjects, through which he explores strength, wisdom, freedom and pride.\n\nAmong his most cherished works is Eagle, which he recalls carving in 1996 from a large black stone. For Mlima, the bird embodies strength, wisdom, freedom and vision. These same concerns with human dignity and lived experience find expression in The Old Man, a sculpture in the House of Mabwe collection that pays tribute to the wisdom of elders and the lessons they pass down."
+  },
+  "work": {
+    "id": "zsa-027",
+    "title": "The Old Man",
+    "sourceTranscription": "The old man. When I made the old man . I was thinking about wisdom and age an old man has seen a lot his face has lines his head is bowed.but his head is full of stories.I wanted to show respect when you look at him.you elders and the lesson they taught us",
+    "editorialShort": "Philip Mlima created The Old Man as a tribute to age and wisdom. The lined face and bowed head suggest a lifetime of experience, while the figure carries the stories and lessons of generations. For the artist, the sculpture is an expression of respect for elders and the knowledge they pass on.",
+    "artistStatement": {
+      "artist": "Philip Mlima",
+      "editorialNote": "Edited from the artist's account for clarity",
+      "paragraphs": [
+        "When I made The Old Man, I was thinking about wisdom and age. An old man has seen a lot. His face has lines, his head is bowed, but his head is full of stories.",
+        "I wanted to show respect for our elders and the lessons they have taught us."
+      ]
+    }
+  }
+}
