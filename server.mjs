@@ -656,6 +656,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         const result=await publishDouglasMusekiwaBiography({db,origin:'http://127.0.0.1:'+port,password:process.env.ADMIN_PASSWORD,publicOrigin:new URL(process.env.SITE_URL).origin});
         console.log('Douglas Musekiwa sourced biography:',JSON.stringify(result));
       } catch(error) { console.error('Douglas Musekiwa biography publication did not complete:',error.message); }
+      try {
+        const {publishPhilipMlimaBiography}=await import('./scripts/publish-philip-mlima-biography.mjs');
+        const result=await publishPhilipMlimaBiography({db,origin:'http://127.0.0.1:'+port,password:process.env.ADMIN_PASSWORD,publicOrigin:new URL(process.env.SITE_URL).origin});
+        console.log('Philip Mlima sourced biography:',JSON.stringify(result));
+      } catch(error) { console.error('Philip Mlima biography publication did not complete:',error.message); }
     }
   });
   for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.close(() => process.exit(0)));
