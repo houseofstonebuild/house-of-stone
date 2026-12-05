@@ -51,6 +51,21 @@ const response=await fetch(origin+'/content.json');assert(response.ok);const cat
 // Historical release fixtures also reuse this verifier against loopback.
 // These new publication requirements apply to the production catalogue.
 if(production){
+ const portraits=[
+  ['Tawanda Sere','49d8744dfdac187728ad594fced1ff41b04e310619cff0370a8b625399fc6abd'],
+  ['Spencer Chigombe','d7359d9d920518c4e79f23a5de34cd8e80cd3456da6ad7eddb435a633021aa78'],
+  ['Charles Manyaura','a643e05fab737beb4b04f77f23610cb8538435bf1d5400b9269469dd752d1ce9']
+ ];
+ for(const [name,digest] of portraits){
+  const artist=catalog.artists.find(a=>a.name===name||name==='Spencer Chigombe'&&a.name==='Spencer Rusike'||name==='Charles Manyaura'&&a.name==='Charles Manyaure');
+  assert(artist,'Missing portrait artist: '+name);
+  const path=catalog.assets[artist.portrait];
+  assert.equal(path,'/media/'+digest+'.webp','Portrait not published: '+name);
+  const image=await fetch(origin+path);assert(image.ok,'Portrait unavailable: '+name);
+  assert.equal(hash(Buffer.from(await image.arrayBuffer())),digest,'Portrait bytes differ: '+name);
+ }
+ assert(!catalog.artists.some(a=>a.name==='Kudakwashe Nyamudeza'&&!catalog.works.some(w=>w.artistId===a.id)),
+  'Within-only artist profile remains visible');
  for(const [id,values] of Object.entries(measurements))if(!['zsa-007','zsa-001'].includes(id))assert.equal(catalog.works.find(work=>work.id===id)?.dimensions,values.join(' × ')+' cm','Published owner measurements: '+id);
  assert.equal(catalog.works.find(work=>work.id==='zsa-031')?.title,'Protection Spirit');
  assert.equal(catalog.works.find(work=>work.id==='zsa-007')?.dimensions,'78 × 46 cm');
