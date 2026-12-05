@@ -46,7 +46,7 @@ export function prepareArtistPortraits(current,assets){
   return next;
 }
 
-export async function publishArtistPortraits({db,origin,password,publicOrigin,fetchImpl=fetch}){
+async function publishInitialArtistPortraits({db,origin,password,publicOrigin,fetchImpl=fetch}){
   if(!releaseOrigins.includes(publicOrigin))return {skipped:'different-service'};
   if(db.prepare('SELECT value FROM settings WHERE key=?').get(releaseId))return {skipped:'already-published'};
   const local=new URL(origin);
@@ -89,4 +89,54 @@ export async function publishArtistPortraits({db,origin,password,publicOrigin,fe
   db.prepare('INSERT INTO settings(key,value) VALUES (?,?)').run(releaseId,
     JSON.stringify({revision:state.liveRevision,publishedAt:state.publishedAt}));
   return {published:true,revision:state.liveRevision,names:portraits.map(p=>p.names[0])};
+}
+
+// Publish only Yusufu's cropped Sculpting the Future portrait.
+async function publishJamarePortrait({db,origin,password,publicOrigin,fetchImpl=fetch}){
+  const release='owner-yusufu-jamare-portrait-2026-12-05';
+  if(!releaseOrigins.includes(publicOrigin))return {skipped:'different-service'};
+  if(db.prepare('SELECT value FROM settings WHERE key=?').get(release))return {skipped:'already-published'};
+  const local=new URL(origin);
+  assert(['127.0.0.1','localhost','[::1]'].includes(local.hostname),'Local publication only');
+  const headers={Authorization:'Basic '+Buffer.from('admin:'+password).toString('base64'),
+    'Content-Type':'application/json',Origin:publicOrigin};
+  const api=async(path,data)=>{
+    const response=await fetchImpl(new URL(path,local),{
+      headers,redirect:'error',signal:AbortSignal.timeout(30000),
+      ...(data?{method:'POST',body:JSON.stringify(data)}:{})});
+    assert(response.ok,'Yusufu Jamare portrait '+path+': HTTP '+response.status);
+    return response.json();
+  };
+  let state=await api('/api/admin/content');
+  if(state.unpublished)return {skipped:'unpublished-draft-present'};
+  const catalog=structuredClone(state.draft);
+  const artist=findArtist(catalog,{names:['Yusufu Jamare']});
+  assert.equal(artist.slug,'yusufu-jamare');
+  const bytes=readFileSync(new URL('../public/assets/artist-portraits/yusufu-jamare-portrait.webp',import.meta.url));
+  const digest=createHash('sha256').update(bytes).digest('hex');
+  assert.equal(digest,'d02dc9c20cc935ce2d5f9c49cd22057a2f78cf98210d8847cfe6b47863080e9a','Yusufu Jamare portrait bytes changed');
+  const key='upload_'+digest, url='/media/'+digest+'.webp';
+  const credit='Portrait source: Nelson Family Life Foundation, Sculpting the Future.';
+  const hasCredit=artist.biography?.includes(credit);
+  if(artist.portrait!==key || catalog.assets[key]!==url || !hasCredit){
+    const media=await api('/api/admin/media',{type:'image/webp',data:bytes.toString('base64')});
+    assert.equal(media.key,key);
+    assert.equal(media.url,url);
+    artist.portrait=key;
+    catalog.assets[key]=url;
+    if(!hasCredit)artist.biography=[artist.biography,credit].filter(Boolean).join('\n\n');
+    state=await api('/api/admin/content',{revision:state.revision,catalog});
+    state=await api('/api/admin/publish',{revision:state.revision});
+  }
+  const live=await api('/content.json');
+  assert.equal(live.assets[findArtist(live,{names:['Yusufu Jamare']}).portrait],url);
+  db.prepare('INSERT INTO settings(key,value) VALUES (?,?)').run(release,
+    JSON.stringify({revision:state.liveRevision,publishedAt:state.publishedAt}));
+  return {published:true,revision:state.liveRevision};
+}
+
+export async function publishArtistPortraits(options){
+  const initial=await publishInitialArtistPortraits(options);
+  const jamare=await publishJamarePortrait(options);
+  return {initial,jamare};
 }
