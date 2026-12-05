@@ -517,7 +517,8 @@
 #hos-concept .hos-artist-profile {align-items:center;}
 
 /* Crop the spare white canvas around a paired artist lead, keeping both subjects. */
-#hos-concept .hos-portrait-card img[src*="hos-artist-"][src*="-with-"] {object-fit:cover;}
+#hos-concept .hos-portrait-card img[src*="hos-artist-"][src*="-with-"],
+#hos-concept .hos-portrait-card img[src^="/media/"] {object-fit:cover;}
 #hos-concept #hos-artist-image[src*="hos-artist-"][src*="-with-"] {aspect-ratio:4/5;object-fit:cover;}
 
 /* Sculptures remain swipeable; only a discreet, proportional progress line is visible. */

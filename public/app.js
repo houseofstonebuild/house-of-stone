@@ -147,7 +147,7 @@ function link(text, data) {
   button.append(arrow);return button;
 }
 function photoLink(className,data,label){const node=el('a',className);Object.assign(node.dataset,data);node.href=routeURL(destination(data));node.setAttribute('aria-label',label);return node;}
-function artistLeadAlt(artist) { return /\/hos-artist-/.test(assets[artist.portrait] || '') ? artist.name : 'Sculpture by '+artist.name; }
+function artistLeadAlt(artist) { return /\/hos-artist-|^\/media\//.test(assets[artist.portrait] || '') ? artist.name : 'Sculpture by '+artist.name; }
 const artistFor = work => artists.find(artist => artist.id === work.artistId);
 const collectionFor = work => collections.find(collection => collection.workIds.includes(work.id));
 const workLabel = work => `${work.title}${artistFor(work) ? ' by ' + artistFor(work).name : ''}`;
@@ -665,7 +665,8 @@ function renderWork(work) {
 }
 function renderArtistDirectory() {
   const grids=root.querySelectorAll('[data-artist-grid]');
-  const ordered=[...artists].sort((a,b)=>(a.name==='Artist to be confirmed')-(b.name==='Artist to be confirmed') || a.name.localeCompare(b.name));
+  const ordered=artists.filter(artist=>artist.id!=='artist-unconfirmed' && artist.name!=='Artist to be confirmed')
+    .sort((a,b)=>a.name.localeCompare(b.name));
   grids.forEach(grid=>{
     const fragment=document.createDocumentFragment();
     ordered.forEach(artist=>{
