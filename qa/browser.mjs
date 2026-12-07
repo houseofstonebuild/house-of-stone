@@ -78,7 +78,22 @@ for(const [engineName,engine] of engines) {
           assert(await page.locator('.hos-view:visible .hos-card-stone').evaluateAll(nodes=>nodes.every(node=>parseFloat(getComputedStyle(node).fontSize)>=11)),'Stone captions are too small');
           if(path==='/') {
             assert(Math.abs(layout.hero.left)<1&&Math.abs(layout.hero.right-layout.clientWidth)<2,'Hero has side gaps');
-            assert(Math.abs(layout.hero.top)<2&&Math.abs(layout.hero.bottom-height)<2,'Homepage hero must extend from the top of the viewport behind navigation');
+            const portraitPhone=width<=700&&height>=width;
+            const expectedHeroHeight=portraitPhone?height*.88:height;
+            assert(Math.abs(layout.hero.top)<2&&Math.abs(layout.hero.bottom-expectedHeroHeight)<2,'Homepage hero must extend behind navigation and leave the mobile viewport buffer');
+            if(portraitPhone) {
+              const heroCopy=await page.evaluate(()=>{
+                const title=document.querySelector('.hos-hero-copy h1').getBoundingClientRect();
+                const action=document.querySelector('.hos-discover').getBoundingClientRect();
+                const hero=document.querySelector('.hos-hero').getBoundingClientRect();
+                const header=document.querySelector('.hos-header').getBoundingClientRect();
+                return {titleTop:title.top,titleBottom:title.bottom,actionTop:action.top,actionBottom:action.bottom,actionHeight:action.height,heroBottom:hero.bottom,headerBottom:header.bottom};
+              });
+              assert(heroCopy.titleTop>=heroCopy.headerBottom,'Mobile hero heading must clear the header');
+              assert(heroCopy.titleBottom<=heroCopy.actionTop,'Mobile collection link must not overlap the heading');
+              assert(heroCopy.actionHeight>=44&&heroCopy.actionBottom<=heroCopy.heroBottom-24,'Mobile collection link must have a full tap target and bottom clearance');
+              assert(heroCopy.actionBottom<=height-72,'Mobile collection link must clear browser controls');
+            }
             assert.equal(await page.locator('#hos-home-chapters .hos-artist-chapter').count(),catalog.artists.length);
             assert.equal(await page.locator('#hos-home-chapters .hos-artist-campaign').count(),catalog.artists.length);
             assert.equal(await page.locator('#hos-home-chapters .hos-setting-tile').count(),catalog.artists.length*3);

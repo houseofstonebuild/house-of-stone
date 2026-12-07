@@ -599,3 +599,25 @@
 /* The document scrolls only vertically; inner work rails still scroll horizontally. */
 html, body {overflow-x:clip;}
 #hos-concept {overflow-x:clip;}
+
+/* Portrait phones: leave a visible buffer above browser controls, while
+   retaining the edge-to-edge photograph and transparent navigation. */
+@media (max-width:700px) and (orientation:portrait) {
+  #hos-concept [data-page="home"] .hos-hero {
+    height:88vh;
+    height:88svh;
+  }
+  #hos-concept [data-page="home"] .hos-hero-copy {
+    padding:16px 0 calc(clamp(28px,5svh,44px) + env(safe-area-inset-bottom,0px));
+  }
+  #hos-concept [data-page="home"] .hos-hero-copy h1 span:first-child {
+    font-size:clamp(36px,11vw,56px);
+  }
+  #hos-concept [data-page="home"] .hos-hero-copy .hos-discover {
+    flex-direction:row;
+    gap:12px;
+    margin-top:16px;
+    min-height:44px;
+    color:#fff;
+  }
+}
