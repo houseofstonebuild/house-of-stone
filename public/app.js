@@ -545,10 +545,12 @@ function syncWorkScroll(){
     if(activePage!=='work'||ui.page.hidden||$('#hos-main').hidden){ui.nav.hidden=true;ui.mobile.hidden=true;return;}
     const headerBottom=Math.max(0,Math.round($('.hos-header').getBoundingClientRect().bottom));
     ui.page.style.setProperty('--hos-work-scroll-top',headerBottom+'px');
+    const desktop=window.matchMedia('(min-width:1001px)').matches;
+    if(desktop&&ui.heading.parentElement!==ui.details)ui.details.prepend(ui.heading);
+    else if(!desktop&&ui.heading.parentElement!==ui.page)ui.page.insertBefore(ui.heading,ui.layout);
     const layout=ui.layout.getBoundingClientRect(),button=ui.button.getBoundingClientRect();
     const footer=$('.hos-footer')?.getBoundingClientRect();
     const pastFooter=Boolean(footer&&footer.top<window.innerHeight);
-    const desktop=window.matchMedia('(min-width:1001px)').matches;
     ui.page.classList.toggle('hos-work-sticky-fit',desktop&&ui.details.offsetHeight+headerBottom+44<window.innerHeight);
     ui.page.classList.toggle('hos-work-heading-past',ui.heading.getBoundingClientRect().bottom<headerBottom);
     ui.nav.hidden=previewMode||pastFooter||layout.bottom>headerBottom+12;
@@ -569,17 +571,18 @@ function initializeWorkScroll(work){
   const photo=$('.hos-work-photo'),rail=$('.hos-photo-carousel'),button=$('#hos-work-inquiry'),mobile=$('#hos-mobile-work-action');
   if(!workScrollUI){
     photo.append(rail);
-    const title=el('div','hos-work-sticky-title');title.setAttribute('aria-hidden','true');details.prepend(title);
+    const description=$('#hos-work-description');
+    $('.hos-work-inquiry-note').after(description);
     const nav=el('nav','hos-work-scroll-nav');nav.setAttribute('aria-label','Explore this sculpture');nav.hidden=true;
     const identity=el('span','hos-work-scroll-identity'),links=el('div','hos-work-scroll-links');
     const action=el('button','hos-work-scroll-inquiry');action.type='button';action.addEventListener('click',()=>button.click());
     nav.append(identity,links,action);layout.after(nav);
     const mobileTitle=el('span','hos-work-mobile-title');mobile.prepend(mobileTitle);
-    workScrollUI={page,layout,details,heading,rail,button,mobile,title,nav,identity,links,action,mobileTitle,sections:[]};
+    workScrollUI={page,layout,details,heading,rail,button,mobile,nav,identity,links,action,mobileTitle,sections:[]};
     if('ResizeObserver' in window){const observer=new ResizeObserver(syncWorkScroll);for(const node of [layout,details,$('.hos-header')])observer.observe(node);}
   }
   const ui=workScrollUI;
-  ui.title.textContent=ui.identity.textContent=ui.mobileTitle.textContent=work.title;
+  ui.identity.textContent=ui.mobileTitle.textContent=work.title;
   ui.action.textContent=work.availability==='sold'?'Inquire about alternatives':'Inquire';
   ui.action.setAttribute('aria-label',button.getAttribute('aria-label')||button.textContent);
   ui.nav.hidden=true;ui.mobile.hidden=true;
@@ -587,13 +590,14 @@ function initializeWorkScroll(work){
   const galleryStory=$('#hos-work-gallery-story');
   rail.hidden=!Array.from(galleryStory.children).some(node=>!page.classList.contains('hos-work-has-setting')||!node.classList.contains('hos-gallery-interior'));
   const detail=$('#hos-work-detail'),statement=$('#hos-work-story'),setting=$('#hos-work-setting'),maker=$('.hos-work-further');
-  const candidates=[['Overview',heading],['Details',detail.hidden?$('#hos-work-specifications'):detail],['In a space',setting],['The artist',statement.hidden?maker:statement]];
+  const candidates=[['Overview',layout],['Details',detail.hidden?$('#hos-work-specifications'):detail],['In a space',setting],['The artist',statement.hidden?maker:statement]];
   ui.links.replaceChildren();
   ui.sections=candidates.filter(([,target])=>target&&!target.hidden).map(([label,target])=>{
     const control=el('button','hos-work-scroll-link',label);control.type='button';
     control.addEventListener('click',()=>{
       if(target.tagName==='DETAILS')target.open=true;
-      const top=target.getBoundingClientRect().top+window.scrollY-Math.max(0,$('.hos-header').getBoundingClientRect().bottom)-(label==='Overview'?18:ui.nav.offsetHeight+24);
+      const destination=label==='Overview'&&!window.matchMedia('(min-width:1001px)').matches?ui.heading:target;
+      const top=destination.getBoundingClientRect().top+window.scrollY-Math.max(0,$('.hos-header').getBoundingClientRect().bottom)-(label==='Overview'?18:ui.nav.offsetHeight+24);
       window.scrollTo({top:Math.max(0,top),behavior:motionPreference?.matches?'instant':'smooth'});
     });
     ui.links.append(control);return {control,target};
