@@ -241,6 +241,19 @@ for(const [engineName,engine] of engines) {
       await page.locator('#hos-page-navigation [data-back]').click();await page.waitForURL(base+'/');
     }
     await ready(page,'/works/folded-light');
+    await page.waitForFunction(()=>document.querySelector('.hos-work-details > .hos-work-heading'));
+    const opening=await page.evaluate(()=>{
+      const rect=selector=>document.querySelector(selector).getBoundingClientRect().toJSON();
+      return {rail:rect('#hos-work-additional-images'),image:rect('#hos-work-photo-open'),next:rect('[data-gallery-step="1"]'),breadcrumb:rect('.hos-work-breadcrumb'),header:rect('.hos-header'),height:innerHeight};
+    });
+    assert(opening.rail.right<=opening.image.left+1&&Math.abs(opening.rail.top-opening.image.top)<2,'Desktop thumbnails must sit beside the photograph, not below it');
+    assert(opening.image.bottom<=opening.height+1,'Opening photograph should fit the desktop viewport');
+    assert(opening.next.top>=opening.image.top&&opening.next.bottom<=opening.image.bottom,'Next control must sit within the photograph');
+    assert(opening.breadcrumb.top>=opening.header.bottom-1,'Breadcrumb must not sit behind the fixed header');
+    await page.locator('[data-gallery-step="1"]').click();
+    await page.locator('#hos-gallery-count').filter({hasText:'2 /'}).waitFor();
+    await page.locator('[data-gallery-step="-1"]').click();
+    await page.locator('#hos-gallery-count').filter({hasText:'1 /'}).waitFor();
     await page.locator('#hos-gallery-track').evaluate(el=>el.scrollTo({left:el.clientWidth,behavior:'instant'}));
     await page.locator('#hos-gallery-count').filter({hasText:'2 /'}).waitFor();
     assert.equal(await page.locator('.hos-photo-thumbnail[aria-pressed="true"]').first().evaluate(button=>[...button.parentNode.children].indexOf(button)),1);
