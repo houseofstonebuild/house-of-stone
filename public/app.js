@@ -427,6 +427,7 @@ function setWorkVisual(view, {trackView = true} = {}) {
   const showModel=view==='model' && !modes.hidden && Boolean(host.firstElementChild);
   photo.hidden=showModel;thumbs.hidden=showModel || thumbs.children.length<2;host.hidden=!showModel;
   modes.querySelectorAll('[data-work-visual]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.workVisual===(showModel?'model':'photos'))));
+  const rail=$('.hos-photo-carousel');if(rail)rail.classList.toggle('hos-work-rail-model',showModel);
   if(showModel){watchModels(host);if(trackView && activeWork)track('model_view',{workId:activeWork.id,artistId:activeWork.artistId});}
   else modelViewer?.refresh();
 }
@@ -534,7 +535,75 @@ function renderArtist(artist) {
     more.append(el('h2', '', artist.id==='artist-unconfirmed'?'Works awaiting attribution':'Works by ' + artist.name), workGrid(selected));
   }
 }
-let workActionObserver;
+// Keep artwork exploration in normal document flow; only compact context stays visible.
+let workScrollUI,workScrollFrame=0;
+function syncWorkScroll(){
+  if(!workScrollUI||workScrollFrame)return;
+  workScrollFrame=requestAnimationFrame(()=>{
+    workScrollFrame=0;
+    const ui=workScrollUI;
+    if(activePage!=='work'||ui.page.hidden){ui.nav.hidden=true;ui.mobile.hidden=true;return;}
+    const headerBottom=Math.max(0,Math.round($('.hos-header').getBoundingClientRect().bottom));
+    ui.page.style.setProperty('--hos-work-scroll-top',headerBottom+'px');
+    const layout=ui.layout.getBoundingClientRect(),button=ui.button.getBoundingClientRect();
+    const footer=$('.hos-footer')?.getBoundingClientRect();
+    const pastFooter=Boolean(footer&&footer.top<window.innerHeight);
+    const desktop=window.matchMedia('(min-width:1001px)').matches;
+    ui.page.classList.toggle('hos-work-sticky-fit',desktop&&ui.details.offsetHeight+headerBottom+44<window.innerHeight);
+    ui.page.classList.toggle('hos-work-heading-past',ui.heading.getBoundingClientRect().bottom<headerBottom);
+    ui.nav.hidden=previewMode||pastFooter||layout.bottom>headerBottom+12;
+    ui.mobile.hidden=previewMode||pastFooter||desktop||button.bottom>headerBottom;
+    const boundary=headerBottom+(ui.nav.hidden?0:ui.nav.offsetHeight)+32;
+    let current=ui.sections[0];
+    for(const section of ui.sections){if(section.target.getBoundingClientRect().top<=boundary)current=section;}
+    for(const section of ui.sections){
+      if(section===current)section.control.setAttribute('aria-current','location');
+      else section.control.removeAttribute('aria-current');
+    }
+  });
+}
+window.addEventListener('scroll',syncWorkScroll,{passive:true});
+window.addEventListener('resize',syncWorkScroll,{passive:true});
+function initializeWorkScroll(work){
+  const page=$('[data-page="work"]'),layout=$('.hos-work-layout'),details=$('.hos-work-details'),heading=$('.hos-work-heading');
+  const photo=$('.hos-work-photo'),rail=$('.hos-photo-carousel'),button=$('#hos-work-inquiry'),mobile=$('#hos-mobile-work-action');
+  if(!workScrollUI){
+    photo.append(rail);
+    const title=el('div','hos-work-sticky-title');title.setAttribute('aria-hidden','true');details.prepend(title);
+    const nav=el('nav','hos-work-scroll-nav');nav.setAttribute('aria-label','Explore this sculpture');nav.hidden=true;
+    const identity=el('span','hos-work-scroll-identity'),links=el('div','hos-work-scroll-links');
+    const action=el('button','hos-work-scroll-inquiry');action.type='button';action.addEventListener('click',()=>button.click());
+    nav.append(identity,links,action);layout.after(nav);
+    const mobileTitle=el('span','hos-work-mobile-title');mobile.prepend(mobileTitle);
+    workScrollUI={page,layout,details,heading,rail,button,mobile,title,nav,identity,links,action,mobileTitle,sections:[]};
+    if('ResizeObserver' in window){const observer=new ResizeObserver(syncWorkScroll);for(const node of [layout,details,$('.hos-header')])observer.observe(node);}
+  }
+  const ui=workScrollUI;
+  ui.title.textContent=ui.identity.textContent=ui.mobileTitle.textContent=work.title;
+  ui.action.textContent=work.availability==='sold'?'Inquire about alternatives':'Inquire';
+  ui.action.setAttribute('aria-label',button.getAttribute('aria-label')||button.textContent);
+  ui.nav.hidden=true;ui.mobile.hidden=true;
+  page.classList.toggle('hos-work-has-setting',!$('#hos-work-setting').hidden);
+  const galleryStory=$('#hos-work-gallery-story');
+  rail.hidden=!Array.from(galleryStory.children).some(node=>!page.classList.contains('hos-work-has-setting')||!node.classList.contains('hos-gallery-interior'));
+  const detail=$('#hos-work-detail'),statement=$('#hos-work-story'),setting=$('#hos-work-setting'),maker=$('.hos-work-further');
+  const candidates=[['Overview',heading],['Details',detail.hidden?$('#hos-work-specifications'):detail],['In a space',setting],['The artist',statement.hidden?maker:statement]];
+  ui.links.replaceChildren();
+  ui.sections=candidates.filter(([,target])=>target&&!target.hidden).map(([label,target])=>{
+    const control=el('button','hos-work-scroll-link',label);control.type='button';
+    control.addEventListener('click',()=>{
+      if(target.tagName==='DETAILS')target.open=true;
+      const top=target.getBoundingClientRect().top+window.scrollY-Math.max(0,$('.hos-header').getBoundingClientRect().bottom)-(label==='Overview'?18:ui.nav.offsetHeight+24);
+      window.scrollTo({top:Math.max(0,top),behavior:motionPreference?.matches?'instant':'smooth'});
+    });
+    ui.links.append(control);return {control,target};
+  });
+  // Section order follows the actual editorial document, even when a statement precedes a detail.
+  ui.sections.sort((a,b)=>a.target===b.target?0:a.target.compareDocumentPosition(b.target)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
+  ui.links.replaceChildren(...ui.sections.map(section=>section.control));
+  syncWorkScroll();
+}
+
 function renderWork(work) {
   activeWork = work; activeArtist = artistFor(work);
   $('#hos-work-title').textContent = work.title;
@@ -624,8 +693,6 @@ function renderWork(work) {
   if(hasModel){const panel=modelPanel(work);panel.classList.add('hos-work-3d-panel');inlineModel.append(panel);}
   setWorkVisual('photos',{trackView:false});
   const mobileAction=$('#hos-mobile-work-action'),mobileButton=$('#hos-mobile-work-inquiry');mobileButton.textContent=button.textContent;Object.assign(mobileButton.dataset,button.dataset);mobileButton.setAttribute('aria-label',(sold?'Inquire about alternatives to ':'Inquire about ')+work.title);mobileAction.hidden=true;
-  workActionObserver?.disconnect();
-  if('IntersectionObserver' in window && !previewMode){let originalVisible=false,footerVisible=false;workActionObserver=new window.IntersectionObserver(entries=>{for(const entry of entries){if(entry.target===button)originalVisible=entry.isIntersecting;else footerVisible=entry.isIntersecting;}mobileAction.hidden=originalVisible||footerVisible;});workActionObserver.observe(button);workActionObserver.observe($('.hos-footer'));}
   const maker=$('#hos-work-maker');maker.replaceChildren();const contextArtist=artistContext(work);maker.hidden=!contextArtist;if(contextArtist)maker.append(contextArtist);
   const detail=$('#hos-work-detail'),detailCopy=$('#hos-work-detail-copy'),detailImage=$('#hos-work-detail-image');
   const closer=story.works?.[work.id]?.closerLook;
@@ -655,6 +722,7 @@ function renderWork(work) {
   if(sameCollection.length){related.append(el('h2','',sold?'Explore related works':`More from ${collection.name}`),relatedRail(sameCollection,'More from '+collection.name),link('Explore '+collection.name,{collection:collection.id}));}
   const sameArtist=activeArtist?works.filter(w=>w.artistId===activeArtist.id&&w.id!==work.id&&!sameCollection.some(other=>other.id===w.id)):[];
   if(sameArtist.length)related.append(el('h2','','More by '+activeArtist.name),relatedRail(sameArtist,'More by '+activeArtist.name),link('All works by '+activeArtist.name,{artist:activeArtist.id}));
+  initializeWorkScroll(work);
 }
 function renderArtistDirectory() {
   const grids=root.querySelectorAll('[data-artist-grid]');
