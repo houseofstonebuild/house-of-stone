@@ -108,6 +108,7 @@ for(const [engineName,engine] of engines) {
             assert(await page.locator('#hos-page-navigation').isHidden(),'Home should not show Back');
           }
           if(path==='/house') {
+            assert.equal(await page.locator('.hos-house-location, #hos-location, .hos-menu-note').count(),0,'Location pairing must not appear in site branding');
             assert.equal(await page.locator('[data-page="house"] .hos-house-section').count(),2,'House story and closing sections must be present');
             assert.equal(await page.locator('[data-page="house"] .hos-house-principles-grid article').count(),3,'House principles must be concise visual cards');
             assert.equal(await page.locator('[data-page="house"] .hos-house-arrow svg').count(),4,'House links must use SVG arrows');

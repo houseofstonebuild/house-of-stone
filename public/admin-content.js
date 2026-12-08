@@ -155,7 +155,7 @@ function render() {
     field(grid,record,'quote','Artist quotation · use their own words',{wide:true,multiline:true,max:1000});
     photo(record,'portrait','Artist portrait');photo(record,'studioImage','Artist beside their sculpture / studio portrait');archive(record,'Archive this artist · hide their profile and sculptures');
   } else {
-    field(grid,record,'location','Location',{wide:true,max:120});field(grid,record,'description','Website description for search and sharing',{wide:true,multiline:true,max:400});
+    field(grid,record,'description','Website description for search and sharing',{wide:true,multiline:true,max:400});
     field(grid,record,'contactEmail','Public contact email · leave empty until ready',{wide:true,max:254});field(grid,record,'inquiryNote','Inquiry response note · only promise a timing you can meet',{wide:true,multiline:true,max:400});
     field(grid,record,'heroAlt','Hero photo description for screen readers',{wide:true,max:300});
     photo(record,'heroImage','Homepage hero photo');renderPageFields(record);

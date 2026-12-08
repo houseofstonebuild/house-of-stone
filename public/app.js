@@ -896,7 +896,6 @@ async function start() {
   if(!previewMode)for(const work of works)if(work.id==='zsa-029' && work.title==='Abstract Flower')work.title='Unfurl';
   catalog.site.description = catalog.site.description.replace(/\benquir/gi, word => word[0] === 'E' ? 'Inquir' : 'inquir');
   $('#hos-copyright').textContent = `© ${new Date().getFullYear()} House of Mabwe`;
-  $('#hos-location').textContent = catalog.site.location;
   $('.hos-founding-heading p').textContent = collections.length ? `${collections.length} collections. ${collections.reduce((sum,c)=>sum+c.workIds.length,0)} sculptures.` : `${artists.length} artists. Selected works.`;
   root.querySelectorAll('[data-asset]').forEach(img => { if(!assets[img.dataset.asset])return;applyImage(img,assets[img.dataset.asset]); if (!img.classList.contains('hos-brand-mark')) img.loading = 'lazy'; });
   applyImage($('.hos-hero-image'),heroSource(),'100vw');$('.hos-hero-image').alt=heroDescription();
