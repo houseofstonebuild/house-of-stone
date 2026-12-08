@@ -200,7 +200,6 @@ body.hos-menu-open #hos-concept .hos-header,body.hos-model-open #hos-concept .ho
 #hos-concept .hos-form-note {font-size:14px;color:#c9bfae;margin-top:18px;}
 #hos-concept .hos-form-note:empty {display:none;}
 #hos-concept .hos-honeypot {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
-#hos-concept #hos-inquiry-send {margin-left:30px;}
 #hos-concept button:disabled {cursor:wait;opacity:.55;}
 #hos-concept #hos-inquiry-success .hos-text-link {margin-top:26px;}
 #hos-concept #hos-form-privacy {text-decoration:underline;text-underline-offset:4px;}

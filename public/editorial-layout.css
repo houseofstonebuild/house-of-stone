@@ -681,3 +681,12 @@ html, body {overflow-x:clip;}
 }
 #hos-concept #hos-inquiry-send:disabled {opacity:.7;cursor:wait;}
 @media(max-width:700px){#hos-concept #hos-inquiry-send {width:100%;}}
+
+#hos-concept #hos-inquiry-form label {margin-bottom:18px;}
+#hos-concept #hos-inquiry-form :is(input,select,textarea) {border-radius:4px;box-sizing:border-box;margin-top:6px;}
+#hos-concept #hos-inquiry-form .hos-form-note {line-height:1.5;}
+#hos-concept #hos-inquiry-form #hos-inquiry-send {
+  margin:16px 0 0;box-sizing:border-box;max-width:100%;min-height:48px;
+  border-radius:4px;font-weight:500;
+}
+#hos-concept #hos-inquiry-send:focus-visible {outline:2px solid currentColor;outline-offset:3px;outline-color:#867a68;}

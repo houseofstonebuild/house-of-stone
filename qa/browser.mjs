@@ -60,6 +60,16 @@ for(const [engineName,engine] of engines) {
       assert(bounds.actionHeight>=44&&bounds.actionBottom<=bounds.height-clearance,label+': collection control must stay visible');
       assert(bounds.scrollWidth<=bounds.width+1,label+': no horizontal overflow');
     }
+    await touchPage.setViewportSize({width:393,height:852});
+    await touchPage.locator('.hos-enquire').click();
+    const aligned = await touchPage.locator('#hos-inquiry-send').evaluate(button=>{
+      const action=button.getBoundingClientRect();
+      const field=button.form.elements.email.getBoundingClientRect();
+      const note=button.previousElementSibling.getBoundingClientRect();
+      return Math.abs(action.left-field.left)<1 && Math.abs(action.right-field.right)<1 && action.top-note.bottom>=15;
+    });
+    assert(aligned,'Mobile send button must align with both field edges and clear the privacy note');
+    console.log('Mobile inquiry alignment passed at 393px');
     await touchContext.close();
     let checked=0;
     for(const [width,height] of sizes) {
