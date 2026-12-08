@@ -271,26 +271,32 @@ body.hos-ar-open {overflow:hidden;}
 }
 #hos-concept [data-page="work"] #hos-work-inquiry {
   display:inline-flex;
-  justify-content:flex-start;
   align-items:center;
-  width:auto;
+  justify-content:center;
+  gap:16px;
+  width:fit-content;
+  max-width:100%;
   min-height:48px;
-  margin:0 0 6px;
-  padding:0;
-  background:transparent;
-  border:0;
-  border-bottom:1px solid #454a43;
-  color:#262a26;
-  text-align:left;
-  font-size:14px;
+  margin:0;
+  padding:12px 22px;
+  background:#292a26;
+  color:#fff;
+  border:1px solid #292a26;
+  border-radius:3px;
+  text-decoration:none;
+  font-size:15px;
   font-weight:500;
-  letter-spacing:0;
-  gap:24px;
+  line-height:1.4;
+  cursor:pointer;
 }
 #hos-concept [data-page="work"] #hos-work-inquiry:hover {
-  background:transparent;
-  color:#525a4e;
-  border-color:#525a4e;
+  background:#43463e;
+  border-color:#43463e;
+  color:#fff;
+}
+#hos-concept [data-page="work"] #hos-work-inquiry:focus-visible {
+  outline:2px solid #555b50;
+  outline-offset:3px;
 }
 #hos-concept [data-page="work"] .hos-work-inquiry-note {
   margin:12px 0 31px;
