@@ -836,3 +836,9 @@ body.hos-ar-open #hos-concept .hos-mobile-work-action {visibility:hidden;}
 @media(max-width:700px) and (max-height:450px){
   #hos-concept [data-page="work"] {--hos-mobile-canvas:220px;}
 }
+
+/* Route navigation focuses the non-interactive heading for screen readers.
+   Do not draw a control-style focus ring around the artwork title. */
+#hos-concept [data-page="work"] #hos-work-title[tabindex="-1"]:focus {
+  outline:none;
+}
