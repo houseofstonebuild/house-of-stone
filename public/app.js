@@ -542,7 +542,7 @@ function syncWorkScroll(){
   workScrollFrame=requestAnimationFrame(()=>{
     workScrollFrame=0;
     const ui=workScrollUI;
-    if(activePage!=='work'||ui.page.hidden){ui.nav.hidden=true;ui.mobile.hidden=true;return;}
+    if(activePage!=='work'||ui.page.hidden||$('#hos-main').hidden){ui.nav.hidden=true;ui.mobile.hidden=true;return;}
     const headerBottom=Math.max(0,Math.round($('.hos-header').getBoundingClientRect().bottom));
     ui.page.style.setProperty('--hos-work-scroll-top',headerBottom+'px');
     const layout=ui.layout.getBoundingClientRect(),button=ui.button.getBoundingClientRect();
@@ -552,7 +552,7 @@ function syncWorkScroll(){
     ui.page.classList.toggle('hos-work-sticky-fit',desktop&&ui.details.offsetHeight+headerBottom+44<window.innerHeight);
     ui.page.classList.toggle('hos-work-heading-past',ui.heading.getBoundingClientRect().bottom<headerBottom);
     ui.nav.hidden=previewMode||pastFooter||layout.bottom>headerBottom+12;
-    ui.mobile.hidden=previewMode||pastFooter||desktop||button.bottom>headerBottom;
+    ui.mobile.hidden=previewMode||pastFooter||window.innerWidth>700||button.bottom>headerBottom;
     const boundary=headerBottom+(ui.nav.hidden?0:ui.nav.offsetHeight)+32;
     let current=ui.sections[0];
     for(const section of ui.sections){if(section.target.getBoundingClientRect().top<=boundary)current=section;}
@@ -773,7 +773,7 @@ function route(path, shouldFocus = true) {
     pageAnimation = animateSurface($(`[data-page="${page}"]`));
   }
   observeReveals($(`[data-page="${page}"]`));
-  syncHeader();
+  syncHeader();syncWorkScroll();
   const details = page === 'category' ? {workId:item.starWorkId,artistId:artistFor(works.find(work=>work.id===item.starWorkId))?.id || ''} : page === 'work' ? { workId:activeWork.id, artistId:activeArtist?.id || '' } : page === 'artist' ? { artistId:activeArtist.id } : {};
   track('page_view', details);
   if (page === 'work') track('work_view', details);
