@@ -720,3 +720,24 @@ body.hos-ar-open #hos-concept .hos-mobile-work-action {visibility:hidden;}
   #hos-concept [data-page="work"] .hos-work-photo #hos-work-additional-images::-webkit-scrollbar-thumb {background:#d1d2ce;border-radius:3px;}
   #hos-concept [data-page="work"]:has(#hos-work-view-modes:not([hidden])) #hos-work-model {display:none;}
 }
+
+
+/* AR handoff is a lightweight local QR, not a desktop camera simulation. */
+#hos-concept .hos-ar-dialog.hos-ar-handoff {width:min(440px,calc(100vw - 32px));}
+#hos-concept .hos-ar-dialog.hos-ar-handoff .hos-ar-stage {height:auto;min-height:0;background:#fafaf9;overflow:visible;}
+#hos-concept .hos-ar-dialog .hos-ar-move-hint[hidden],
+#hos-concept .hos-ar-dialog .hos-ar-place[hidden],
+#hos-concept .hos-ar-dialog .hos-ar-mobile-fallback[hidden] {display:none!important;}
+#hos-concept .hos-ar-handoff-panel {display:grid;justify-items:center;gap:12px;padding:18px 14px;text-align:center;}
+#hos-concept .hos-ar-handoff-panel svg {display:block;width:180px;height:180px;max-width:100%;}
+#hos-concept .hos-ar-handoff-link {max-width:100%;font-size:11px;color:#555a53;overflow-wrap:anywhere;text-decoration:underline;}
+#hos-concept .hos-ar-fallback-action {
+  min-height:44px;padding:9px 16px;background:#fff;border:1px solid #a9aaa5;
+  color:#292a26;font:inherit;font-size:13px;cursor:pointer;
+}
+#hos-concept .hos-ar-fallback-action:hover {background:#f1f1ee;border-color:#292a26;}
+#hos-concept .hos-ar-fallback-action:focus-visible {outline:2px solid #555b50;outline-offset:3px;}
+#hos-concept .hos-ar-handoff-panel .hos-ar-fallback-action {width:100%;}
+#hos-concept .hos-ar-mobile-fallback {position:absolute;z-index:3;bottom:18px;left:50%;transform:translateX(-50%);white-space:nowrap;}
+#hos-concept .hos-ar-handoff #hos-ar-status {min-height:0;margin:10px 0;}
+@media(max-width:700px){#hos-concept .hos-ar-dialog.hos-ar-handoff {width:100vw;height:100dvh;}}
