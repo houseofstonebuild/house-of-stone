@@ -264,16 +264,16 @@ for(const [engineName,engine] of engines) {
     await page.setViewportSize({width:390,height:844});
     await ready(page);
     await ready(page,'/works/folded-light');
-    assert(await page.locator('#hos-gallery-dots').isVisible(),'Swipe position dots should appear below the photograph on mobile');
+    assert(await page.locator('#hos-gallery-dots').isHidden(),'Redundant pagination dots should be hidden on mobile');
     assert(await page.locator('#hos-work-additional-images').isVisible(),'Photograph thumbnails should remain visible below the dots');
     const phoneOpening=await page.evaluate(()=>{
       const rect=selector=>document.querySelector(selector).getBoundingClientRect().toJSON();
-      return {photo:rect('#hos-work-photo-open'),rail:rect('#hos-work-additional-images'),dots:rect('#hos-gallery-dots'),caption:rect('#hos-work-photo-caption'),header:rect('.hos-header'),height:innerHeight};
+      return {photo:rect('#hos-work-photo-open'),rail:rect('#hos-work-additional-images'),counter:rect('#hos-gallery-count'),caption:rect('#hos-work-photo-caption'),header:rect('.hos-header'),height:innerHeight};
     });
     assert(phoneOpening.photo.top>=phoneOpening.header.bottom-1,'Mobile artwork must not overlap the header');
     assert(phoneOpening.photo.bottom<=phoneOpening.height,'Mobile opening photograph should fit the initial viewport at 390 × 844');
     assert(phoneOpening.rail.top<=phoneOpening.photo.bottom+40,'Mobile thumbnail rail must sit immediately after the photograph');
-    assert(Math.abs(phoneOpening.dots.top+phoneOpening.dots.height/2-phoneOpening.caption.top-phoneOpening.caption.height/2)<3,'Mobile caption and pagination should share one row');
+    assert(Math.abs(phoneOpening.counter.top+phoneOpening.counter.height/2-phoneOpening.caption.top-phoneOpening.caption.height/2)<3,'Mobile caption and photo counter should share one row');
 
     await page.locator('#hos-gallery-track').evaluate(el=>el.scrollTo({left:el.clientWidth,behavior:'instant'}));
     await page.locator('#hos-gallery-count').filter({hasText:'2 /'}).waitFor();
