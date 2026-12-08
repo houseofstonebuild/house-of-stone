@@ -10,8 +10,12 @@ export function initializeGallery({root,document,applyImage,rotationFor=()=>'',r
     const selected=photoButtons[index];
     if(selected&&thumbs.offsetWidth){
       const item=selected.getBoundingClientRect(),rail=thumbs.getBoundingClientRect();
-      if(item.left<rail.left)thumbs.scrollBy({left:item.left-rail.left-8,behavior:'smooth'});
-      else if(item.right>rail.right)thumbs.scrollBy({left:item.right-rail.right+8,behavior:'smooth'});
+      const behavior=motionPreference?.matches?'instant':'smooth';
+      if((document.defaultView||globalThis).getComputedStyle(thumbs).flexDirection==='column'){
+        if(item.top<rail.top)thumbs.scrollBy({top:item.top-rail.top-4,behavior});
+        else if(item.bottom>rail.bottom)thumbs.scrollBy({top:item.bottom-rail.bottom+4,behavior});
+      }else if(item.left<rail.left)thumbs.scrollBy({left:item.left-rail.left-8,behavior});
+      else if(item.right>rail.right)thumbs.scrollBy({left:item.right-rail.right+8,behavior});
     }
     [...dots.children].forEach((button,n)=>button.setAttribute('aria-current',String(n===index)));
     root.querySelector('#hos-work-photo-caption').textContent=photo.label;count.textContent=(index+1)+' / '+photos.length;
@@ -99,7 +103,7 @@ export function initializeGallery({root,document,applyImage,rotationFor=()=>'',r
       }
       if(i){const figure=document.createElement('figure');figure.className='hos-gallery-image hos-gallery-'+photo.kind;const inspectButton=document.createElement('button');inspectButton.type='button';inspectButton.setAttribute('aria-label','Inspect '+photo.label.toLowerCase());const image=document.createElement('img');image.loading='lazy';applyImage(image,photo.source,'(max-width:700px) 90vw, 60vw');image.alt=photo.label+' of '+work.title;if(photo.zoom)image.style.transform='scale('+photo.zoom+')';inspectButton.append(image);inspectButton.addEventListener('click',()=>inspect(inspectButton,i));const caption=document.createElement('figcaption');caption.textContent=photo.label;figure.append(inspectButton,caption);story.append(figure);}
     });
-    thumbs.hidden=photos.length+(hasModel?1:0)<2;story.hidden=!story.childElementCount;story.scrollTo({left:0,behavior:'instant'});track.scrollTo({left:0,behavior:'instant'});if(photos.length)updateSelection(0);
+    thumbs.hidden=photos.length+(hasModel?1:0)<2;thumbs.scrollTo({top:0,left:0,behavior:'instant'});story.hidden=!story.childElementCount;story.scrollTo({left:0,behavior:'instant'});track.scrollTo({left:0,behavior:'instant'});if(photos.length)updateSelection(0);
   }};
 }
 
