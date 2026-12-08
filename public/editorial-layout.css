@@ -558,8 +558,7 @@
 #hos-concept [data-page="home"] .hos-hero {
   margin-top:calc(0px - var(--hos-header-height) - env(safe-area-inset-top));
   height:100vh;
-  height:100svh;
-  height:100dvh;
+  height:100lvh;
 }
 #hos-concept[data-hero-header="true"] .hos-header,
 :root[data-theme="light"] #hos-concept[data-hero-header="true"] .hos-header {
@@ -609,20 +608,10 @@ html, body {overflow-x:clip;}
   left:max(var(--hos-gutter),env(safe-area-inset-left,0px));
   right:max(var(--hos-gutter),env(safe-area-inset-right,0px));
 }
-@media (max-width:700px) and (orientation:portrait), (pointer:coarse) and (orientation:portrait) {
+@media (max-width:700px), (pointer:coarse) {
   #hos-concept [data-page="home"] .hos-hero-copy {
-    padding:16px 0 calc(clamp(72px,12vh,112px) + env(safe-area-inset-bottom,0px));
-    padding-bottom:calc(clamp(72px,12svh,112px) + env(safe-area-inset-bottom,0px));
-  }
-  #hos-concept [data-page="home"] .hos-hero-copy h1 span:first-child {
-    font-size:clamp(36px,11vw,56px);
-  }
-  #hos-concept [data-page="home"] .hos-hero-copy .hos-discover {
-    flex-direction:row;
-    gap:12px;
-    margin-top:16px;
-    min-height:44px;
-    color:#fff;
+    bottom:calc(100lvh - 100dvh);
+    padding-bottom:max(32px,env(safe-area-inset-bottom,0px));
   }
 }
 @media (max-height:500px) and (orientation:landscape) {

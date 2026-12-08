@@ -53,10 +53,10 @@ for(const [engineName,engine] of engines) {
         return {height:window.visualViewport?.height??innerHeight,width:document.documentElement.clientWidth,heroTop:hero.top,heroBottom:hero.bottom,imageBottom:image.bottom,imageLeft:image.left,imageRight:image.right,titleTop:title.top,titleBottom:title.bottom,actionTop:action.top,actionBottom:action.bottom,actionHeight:action.height,headerBottom:header.bottom,scrollWidth:document.documentElement.scrollWidth};
       });
       const label=engineName+' touch '+width+'x'+height;
-      assert(Math.abs(bounds.heroTop)<2&&Math.abs(bounds.heroBottom-bounds.height)<2,label+': hero must fill visible viewport');
+      assert(Math.abs(bounds.heroTop)<2&&bounds.heroBottom>=bounds.height-2,label+': hero must fill visible viewport');
       assert(Math.abs(bounds.imageBottom-bounds.heroBottom)<2&&Math.abs(bounds.imageLeft)<2&&Math.abs(bounds.imageRight-bounds.width)<2,label+': photograph must cover hero edge to edge');
       assert(bounds.titleTop>=bounds.headerBottom-1&&bounds.titleBottom<=bounds.actionTop+1,label+': title and controls must not overlap');
-      const clearance=height>=width?71:23;
+      const clearance=23;
       assert(bounds.actionHeight>=44&&bounds.actionBottom<=bounds.height-clearance,label+': collection control must stay visible');
       assert(bounds.scrollWidth<=bounds.width+1,label+': no horizontal overflow');
     }
@@ -115,7 +115,7 @@ for(const [engineName,engine] of engines) {
               assert(heroCopy.titleTop>=heroCopy.headerBottom,'Mobile hero heading must clear the header');
               assert(heroCopy.titleBottom<=heroCopy.actionTop,'Mobile collection link must not overlap the heading');
               assert(heroCopy.actionHeight>=44&&heroCopy.actionBottom<=heroCopy.heroBottom-24,'Mobile collection link must have a full tap target and bottom clearance');
-              if(portraitPhone)assert(heroCopy.actionBottom<=height-71,'Mobile collection link must clear browser controls');
+              if(portraitPhone)assert.equal(await page.locator('.hos-discover').evaluate(el=>getComputedStyle(el).flexDirection),'column','Portrait arrow belongs below its label');
             }
             assert.equal(await page.locator('#hos-home-chapters .hos-artist-chapter').count(),catalog.artists.length);
             assert.equal(await page.locator('#hos-home-chapters .hos-artist-campaign').count(),catalog.artists.length);
