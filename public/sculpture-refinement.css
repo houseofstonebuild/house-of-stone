@@ -842,3 +842,66 @@ body.hos-ar-open #hos-concept .hos-mobile-work-action {visibility:hidden;}
 #hos-concept [data-page="work"] #hos-work-title[tabindex="-1"]:focus {
   outline:none;
 }
+
+
+/* Quiet mobile gallery: one image selector, one caption and no duplicate controls. */
+@media(max-width:700px){
+  #hos-concept [data-page="work"] .hos-work-breadcrumb .hos-work-breadcrumb-divider,
+  #hos-concept [data-page="work"] .hos-work-breadcrumb #hos-work-breadcrumb-title {display:none;}
+  #hos-concept [data-page="work"] .hos-work-breadcrumb {font-size:11px;}
+  #hos-concept [data-page="work"] > .hos-work-layout {gap:24px;}
+  #hos-concept [data-page="work"] .hos-work-photo #hos-work-view-modes {
+    gap:22px;margin:0 0 8px;padding:0;border:0;
+  }
+  #hos-concept [data-page="work"] .hos-work-view-modes .hos-work-view-option {
+    font-size:12px;min-height:44px;padding:6px 0;
+  }
+  #hos-concept [data-page="work"] .hos-work-view-modes .hos-work-view-option[aria-pressed="true"]::after {
+    bottom:3px;height:1px;
+  }
+  #hos-concept [data-page="work"] .hos-work-photo-open {
+    border:0;background:#f8f8f7;
+  }
+  #hos-concept [data-page="work"] .hos-gallery-navigation button {
+    background:rgba(255,255,255,.78);border:0;box-shadow:none;
+  }
+  #hos-concept [data-page="work"] .hos-gallery-navigation #hos-gallery-count {
+    top:auto;bottom:-28px;left:auto;right:0;transform:none;
+    background:transparent;border:0;padding:0;line-height:28px;font-size:11px;
+  }
+  #hos-concept [data-page="work"] .hos-work-primary-photo {
+    grid-template-columns:minmax(0,1fr);
+  }
+  #hos-concept [data-page="work"] .hos-gallery-dots {display:none!important;}
+  #hos-concept [data-page="work"] .hos-work-photo-caption {
+    grid-column:1;grid-row:2;min-height:28px;line-height:28px;
+    padding-right:64px;font-size:11px;color:#646660;
+  }
+  #hos-concept [data-page="work"] .hos-photo-zoom-invite {
+    font-size:11px;background:rgba(255,255,255,.85);
+    padding:0 9px;border:0;box-shadow:none;
+  }
+  #hos-concept [data-page="work"] .hos-work-photo #hos-work-additional-images {
+    gap:8px;padding:0 0 4px;
+  }
+  #hos-concept [data-page="work"] .hos-work-photo .hos-photo-thumbnail {
+    flex:0 0 50px;width:50px;padding:0 0 4px;opacity:1;
+    border-bottom:1px solid transparent;
+  }
+  #hos-concept [data-page="work"] .hos-work-photo .hos-photo-thumbnail[aria-pressed="true"] {
+    border-bottom-color:#292a26;
+  }
+  #hos-concept [data-page="work"] .hos-work-photo .hos-photo-thumbnail img {
+    width:50px;height:56px;
+  }
+  #hos-concept [data-page="work"] .hos-work-photo .hos-photo-thumbnail span,
+  #hos-concept [data-page="work"] .hos-work-photo .hos-model-thumbnail {display:none!important;}
+  #hos-concept [data-page="work"] .hos-work-photo #hos-work-ar-trigger:not([hidden]) {
+    border:0;background:transparent;padding:0;min-height:44px;margin:4px 0 0;
+    font-size:12px;color:#444640;text-decoration:underline;text-underline-offset:4px;
+  }
+  #hos-concept [data-page="work"] .hos-work-photo #hos-work-ar-trigger:hover {background:transparent;}
+  #hos-concept [data-page="work"] .hos-work-details {
+    padding-top:14px;border-top:1px solid #ecece8;
+  }
+}
