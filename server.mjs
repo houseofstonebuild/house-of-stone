@@ -127,9 +127,9 @@ export function createApp(options = {}) {
     if (siteURL) return siteURL.origin;
     return new URL('http://' + req.headers.host).origin;
   }
-  function requireSameOrigin(req) {
+  function requireSameOrigin(req, additionalOrigins = []) {
     if (req.headers['sec-fetch-site'] === 'cross-site') throw new HttpError(403, 'Request not permitted.');
-    if (req.headers.origin && req.headers.origin !== origin(req)) throw new HttpError(403, 'Request not permitted.');
+    if (req.headers.origin && req.headers.origin !== origin(req) && !additionalOrigins.includes(req.headers.origin)) throw new HttpError(403, 'Request not permitted.');
     if (!String(req.headers['content-type'] ?? '').startsWith('application/json')) throw new HttpError(415, 'Use application/json.');
   }
   function authenticated(req) {
@@ -377,7 +377,7 @@ export function createApp(options = {}) {
         return send(res, 202, { ok: true });
       }
       if (req.method === 'POST' && path === '/api/inquiries') {
-        requireSameOrigin(req);
+        requireSameOrigin(req, ['https://houseofmabwe.com', 'https://www.houseofmabwe.com']);
         const input = await body(req);
         if (input.website) throw new HttpError(400, 'Please try again.');
         const data = inquiryData(input);

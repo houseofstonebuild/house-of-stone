@@ -295,12 +295,6 @@ for(const [engineName,engine] of engines) {
     assert(await visitor.locator('#hos-inquiry-form').isVisible(),'Invalid email reached review');
     await visitor.locator('[name="email"]').fill('collector@example.test');
     await visitor.locator('[name="message"]').fill('Please tell me about Folded Light.');
-    await visitor.locator('#hos-inquiry-form button[type="submit"]').click();
-    assert(await visitor.locator('#hos-review-message').textContent()==='Please tell me about Folded Light.');
-    await visitor.screenshot({path:new URL(`${engineName}-inquiry-review.jpg`,output).pathname,type:'jpeg',quality:85,scale:'css',fullPage:true});
-    await visitor.locator('#hos-inquiry-edit').click();
-    assert(await visitor.locator('[name="message"]').inputValue()==='Please tell me about Folded Light.');
-    await visitor.locator('#hos-inquiry-form button[type="submit"]').click();
     // Server saves successfully but the response is lost. Retry must preserve the receipt.
     let lost=false;
     await visitor.route('**/api/inquiries',async route=>{if(!lost){lost=true;await route.fetch();await route.abort('failed');}else await route.continue();});
@@ -324,7 +318,7 @@ for(const [engineName,engine] of engines) {
     await visitor.locator('.hos-header [data-view="home"]').click();
     await visitor.locator('.hos-enquire').click();
     await visitor.locator('[name="name"]').fill('Private collector');await visitor.locator('[name="email"]').fill('private@example.test');
-    await visitor.locator('#hos-inquiry-form button[type="submit"]').click();await visitor.locator('#hos-inquiry-send').click();await visitor.locator('#hos-inquiry-success').waitFor();
+    await visitor.locator('#hos-inquiry-send').click();await visitor.locator('#hos-inquiry-success').waitFor();
     const privateEntry=app.db.prepare("SELECT * FROM inquiries WHERE email='private@example.test'").get();assert.equal(privateEntry.session_hash,null);
     assert(app.db.prepare('SELECT count(*) AS n FROM events').get().n<=eventsBefore+2,'Opt-out records activity');
     await tracked.close();

@@ -240,20 +240,16 @@
       <label>Message (optional)<textarea name="message" rows="3" maxlength="5000" placeholder="The work or space you have in mind"></textarea></label>
       <div class="hos-honeypot" aria-hidden="true"><label>Website<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
       <p class="hos-form-note">We use your details to respond to this inquiry. <button type="button" id="hos-form-privacy" class="cursor-interaction">Privacy</button></p>
-      <button class="hos-text-link cursor-interaction" type="submit">Review inquiry <span class="hos-link-arrow" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 18 18 6M6 6h12v12"/></svg></span></button>
+      <button id="hos-inquiry-send" type="submit">Send inquiry</button>
+      <p id="hos-form-status" class="hos-form-note" role="status" aria-live="polite"></p>
     </form>
-    <div id="hos-inquiry-review" hidden>
-      <dl class="hos-review-details"><div><dt>Name</dt><dd id="hos-review-name"></dd></div><div><dt>Email</dt><dd id="hos-review-email"></dd></div><div><dt>Interest</dt><dd id="hos-review-interest"></dd></div><div id="hos-review-message-row"><dt>Message</dt><dd id="hos-review-message"></dd></div></dl>
-      <button id="hos-inquiry-edit" class="hos-text-link cursor-interaction" type="button">Edit inquiry <span class="hos-link-arrow" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 18 18 6M6 6h12v12"/></svg></span></button>
-      <button id="hos-inquiry-send" class="hos-text-link cursor-interaction" type="button">Send inquiry <span class="hos-link-arrow" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 18 18 6M6 6h12v12"/></svg></span></button>
-    </div>
     <div id="hos-inquiry-success" hidden>
       <p>Thank you. Your inquiry is in our private inbox. We will respond to the email address you provided.</p>
       <p class="hos-form-note">Your reference: <span id="hos-inquiry-reference"></span></p>
       <button id="hos-inquiry-continue" class="hos-text-link cursor-interaction" type="button">Return to the collection <span class="hos-link-arrow" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 18 18 6M6 6h12v12"/></svg></span></button>
     </div>
     <button id="hos-inquiry-discard" type="button" class="hos-discard">Clear inquiry draft</button>
-    <p id="hos-form-status" class="hos-form-note" role="status" aria-live="polite"></p>
+
   </section>
   <dialog id="hos-model-dialog" class="hos-model-dialog" aria-labelledby="hos-model-title">
     <div class="hos-model-top"><div><div class="hos-eyebrow">SCULPTURE IN 3D</div><h2 id="hos-model-title"></h2></div><button id="hos-model-close" type="button" class="hos-close cursor-interaction" aria-label="Close 3D viewer">Close <span aria-hidden="true">×</span></button></div>

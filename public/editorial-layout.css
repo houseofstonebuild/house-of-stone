@@ -674,3 +674,10 @@ html, body {overflow-x:clip;}
 @media(max-width:360px) {
   #hos-concept .hos-house-principles-grid article {grid-template-columns:minmax(0,86px) minmax(0,1fr);column-gap:12px;}
 }
+
+#hos-concept #hos-inquiry-send, #hos-concept #hos-work-inquiry {
+  display:inline-flex; justify-content:center; align-items:center; min-height:48px;
+  background:#25231f; color:#fff; border:1px solid #25231f; padding:12px 24px; cursor:pointer;
+}
+#hos-concept #hos-inquiry-send:disabled {opacity:.7;cursor:wait;}
+@media(max-width:700px){#hos-concept #hos-inquiry-send {width:100%;}}

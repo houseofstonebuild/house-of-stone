@@ -89,7 +89,7 @@ const revealObserver = 'IntersectionObserver' in window ? new window.Intersectio
 },{threshold:.08,rootMargin:'0px 0px -24px 0px'}) : null;
 function observeReveals(view) { view?.querySelectorAll('[data-reveal]').forEach(element => { if (!element.dataset.revealed) revealObserver?.observe(element); }); }
 const menu = $('#hos-menu'), menuToggle = $('.hos-menu-toggle'), main = $('#hos-main');
-const inquiry = $('#hos-inquiry'), form = $('#hos-inquiry-form'), review = $('#hos-inquiry-review'), success = $('#hos-inquiry-success');
+const inquiry = $('#hos-inquiry'), form = $('#hos-inquiry-form'), success = $('#hos-inquiry-success');
 const status = $('#hos-form-status'), title = $('#hos-inquiry-title'), sendButton = $('#hos-inquiry-send');
 function setMenu(open) {
   if (open && !menu.open) document.body.style.setProperty('--hos-scrollbar', `${Math.max(0, window.innerWidth - document.documentElement.clientWidth) || 0}px`);
@@ -746,7 +746,7 @@ function openInquiry(topic, trigger) {
   inquiryContext = { topic, workId: trigger?.dataset.inquiryWork || '', artistId: trigger?.dataset.inquiryArtist || '', intent:trigger?.dataset.inquiryIntent || '' };
   inquiryDraftKey=inquiryKey(inquiryContext);const saved=inquiryDrafts.get(inquiryDraftKey);
   submissionId=saved?.submissionId || uuid();inquiryStarted=saved?.started || false;
-  form.reset(); form.hidden = false; review.hidden = true; success.hidden = true;
+  form.reset(); form.hidden = false; success.hidden = true;
   $('#hos-inquiry-discard').hidden=false;title.textContent = 'Your inquiry'; statusMessage(''); $('#hos-inquiry-context').textContent = topic;
   const artwork=works?.find(work=>work.id===inquiryContext.workId);
   const artworkPreview=$('#hos-inquiry-artwork');
@@ -840,21 +840,12 @@ root.addEventListener('click', event => {
   if (work) { const item = works.find(w => w.id === work.dataset.work) || works[Number(work.dataset.work)]; if (item) navigate('/works/' + item.slug); return; }
   const trigger = event.target.closest('[data-inquiry]'); if (trigger) openInquiry(trigger.dataset.inquiry, trigger);
 });
-form.addEventListener('input', () => { if (!inquiryStarted) { inquiryStarted = true; track('inquiry_started', { workId:inquiryContext.workId, artistId:inquiryContext.artistId }); } });
-form.addEventListener('submit', event => {
-  event.preventDefault(); if (!form.reportValidity()) return;
-  ['name','email','interest','message'].forEach(field => { $('#hos-review-' + field).textContent = form.elements[field].value.trim(); });
-  $('#hos-review-message-row').hidden = !form.elements.message.value.trim();
-  form.hidden = true; review.hidden = false; title.textContent = 'Review your inquiry.'; statusMessage(''); window.scrollTo({top:0,behavior:'instant'}); sendButton.focus({preventScroll:true});
-});
-$('#hos-inquiry-edit').addEventListener('click', () => {
+form.addEventListener('input', () => { submissionId = uuid(); if (!inquiryStarted) { inquiryStarted = true; track('inquiry_started', { workId:inquiryContext.workId, artistId:inquiryContext.artistId }); } });
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (previewMode || !form.reportValidity()) return;
   if (submitting) return;
-  submissionId = uuid(); form.hidden = false; review.hidden = true; $('#hos-inquiry-discard').hidden=false;title.textContent = 'Your inquiry'; statusMessage(''); window.scrollTo({top:0,behavior:'instant'}); form.elements.name.focus({preventScroll:true});
-});
-sendButton.addEventListener('click', async () => {
-  if (previewMode) return;
-  if (submitting) return;
-  submitting = true; sendButton.disabled = true; $('#hos-inquiry-edit').disabled = true; $('#hos-inquiry-close').disabled = true;
+  submitting = true; sendButton.disabled = true; sendButton.textContent = 'Sending…'; form.inert = true; $('#hos-inquiry-discard').disabled = true; $('#hos-inquiry-close').disabled = true;
   statusMessage('Sending your inquiry…');
   const payload = { submissionId, ...inquiryContext, page:activePage, sessionId:session(), attribution };
   for (const field of ['name','email','interest','message','website']) payload[field] = form.elements[field].value.trim();
@@ -863,12 +854,12 @@ sendButton.addEventListener('click', async () => {
     const data = await response.json();
     if (!response.ok || !data.ok || !data.reference) throw new Error(data.error || 'We could not send your inquiry. Please try again.');
     inquiryDrafts.delete(inquiryDraftKey);$('#hos-inquiry-discard').hidden=true;
-    review.hidden = true; success.hidden = false; title.textContent = 'Inquiry received.';
+    form.hidden = true; success.hidden = false; title.textContent = 'Inquiry received.';
     $('#hos-inquiry-reference').textContent = data.reference; statusMessage(''); form.reset();
     window.scrollTo({top:0,behavior:'instant'}); $('#hos-inquiry-continue').focus({preventScroll:true});
   } catch (error) {
     statusMessage(error.name === 'TimeoutError' || error.name === 'TypeError' ? 'We could not confirm receipt. Your details are still here. Please try again.' : error.message, true);
-  } finally { submitting = false; sendButton.disabled = false; $('#hos-inquiry-edit').disabled = false; $('#hos-inquiry-close').disabled = false; }
+  } finally { submitting = false; sendButton.disabled = false; sendButton.textContent = 'Send inquiry'; form.inert = false; $('#hos-inquiry-discard').disabled = false; $('#hos-inquiry-close').disabled = false; }
 });
 window.addEventListener('popstate', () => {
   if (!catalog || submitting) return;

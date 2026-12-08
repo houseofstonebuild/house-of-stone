@@ -127,8 +127,7 @@ test('client navigates to a work and sends its reviewed enquiry to the private i
   await f.delegated({work:'folded-light'});assert.equal(f.get('#hos-work-title').textContent,'Folded Light');
   await f.delegated({inquiry:'Folded Light by Tariro Mavhunga',inquiryWork:'folded-light'});
   f.form.elements.name.value='Client visitor';f.form.elements.email.value='client@example.test';f.form.elements.message.value='Please tell me more.';
-  await f.form.dispatch('input');await f.form.dispatch('submit');assert.equal(f.form.hidden,true);assert.equal(f.get('#hos-inquiry-review').hidden,false);
-  await f.get('#hos-inquiry-send').dispatch('click');await f.flush();
+  await f.form.dispatch('input');await f.form.dispatch('submit');await f.flush();
   assert.equal(f.get('#hos-inquiry-success').hidden,false);assert.equal(f.get('#hos-inquiry-title').textContent,'Inquiry received.');
   const inquiry=f.db.prepare('SELECT * FROM inquiries').get();assert.equal(inquiry.work_id,'folded-light');assert.equal(inquiry.source,'designers');assert.equal(inquiry.name,'Client visitor');
   for(const name of ['page_view','explore_click','work_view','inquiry_opened','inquiry_started','inquiry_submitted'])assert(f.db.prepare('SELECT count(*) AS n FROM events WHERE name=?').get(name).n>0,name+' missing');
@@ -136,18 +135,18 @@ test('client navigates to a work and sends its reviewed enquiry to the private i
 test('lost confirmation keeps the draft, and a client retry reaches success without duplicate enquiries',async t=>{
   const f=await clientFixture(t,{loseConfirmation:true});await f.delegated({inquiry:'General interest'});
   f.form.elements.name.value='Retry visitor';f.form.elements.email.value='retry@example.test';await f.form.dispatch('submit');
-  await f.get('#hos-inquiry-send').dispatch('click');assert.equal(f.get('#hos-inquiry-review').hidden,false);assert.equal(f.form.elements.name.value,'Retry visitor');assert(f.get('#hos-form-status').textContent.includes('Please try again'));
-  await f.get('#hos-inquiry-send').dispatch('click');await f.flush();assert.equal(f.get('#hos-inquiry-success').hidden,false);assert.equal(f.db.prepare('SELECT count(*) AS n FROM inquiries').get().n,1);
+  assert.equal(f.form.hidden,false);assert.equal(f.form.elements.name.value,'Retry visitor');assert(f.get('#hos-form-status').textContent.includes('Please try again'));
+  await f.form.dispatch('submit');await f.flush();assert.equal(f.get('#hos-inquiry-success').hidden,false);assert.equal(f.db.prepare('SELECT count(*) AS n FROM inquiries').get().n,1);
 });
 test('browser privacy signal disables client activity while allowing a real enquiry',async t=>{
   const f=await clientFixture(t,{privacy:true});await f.delegated({view:'collection'});await f.delegated({inquiry:'General interest'});
-  f.form.elements.name.value='Private visitor';f.form.elements.email.value='private@example.test';await f.form.dispatch('input');await f.form.dispatch('submit');await f.get('#hos-inquiry-send').dispatch('click');await f.flush();
+  f.form.elements.name.value='Private visitor';f.form.elements.email.value='private@example.test';await f.form.dispatch('input');await f.form.dispatch('submit');await f.flush();
   assert.equal(f.db.prepare('SELECT count(*) AS n FROM inquiries').get().n,1);assert.equal(f.db.prepare('SELECT count(*) AS n FROM events').get().n,0);assert.equal(f.get('#hos-analytics-preference').disabled,true);
 });
 test('private preview navigation remains private and cannot record demand or send enquiries',async t=>{
   const f=await clientFixture(t,{preview:true});await f.delegated({work:'folded-light'});assert.equal(f.location.pathname,'/admin/preview/works/folded-light');
   assert.equal(f.get('#hos-work-title').textContent,'Folded Light');
-  await f.delegated({inquiry:'General interest'});await f.get('#hos-inquiry-send').dispatch('click');await f.flush();
+  await f.delegated({inquiry:'General interest'});await f.form.dispatch('submit');await f.flush();
   assert.equal(f.db.prepare('SELECT count(*) AS n FROM inquiries').get().n,0);assert.equal(f.db.prepare('SELECT count(*) AS n FROM events').get().n,0);
 });
 
