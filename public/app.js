@@ -342,13 +342,6 @@ function renderStory(){
     const end=process.querySelector('.hos-page-end');
     if(making.closing)end.before(el('p','hos-story-closing',making.closing));
   }
-  // Use the original House page's three editorial fields, not a six-section essay.
-  const house=story.pages?.house;
-  if(house){
-    $('#hos-house-vision').textContent=house.vision;
-    $('#hos-house-founders').textContent=house.founders;
-    $('#hos-house-approach').textContent=house.approach;
-  }
 }
 function renderPresentation(){
   for(const key of ['designers','collectors']){
@@ -360,9 +353,9 @@ function renderPresentation(){
     const faq=page.querySelector('.hos-service-questions');faq.replaceChildren(el('h2','','A few practical questions'));
     for(const question of content.questions){const item=el('details'),summary=el('summary','',question.title);item.append(summary,el('p','',question.text));faq.append(item);}
   }
-  const house=presentationFor(catalog.site,'house'),page=$('[data-page="house"]');page.querySelector('h1').textContent=house.title;page.querySelector('.hos-page-heading p').textContent=house.intro;
-  $('#hos-house-vision').textContent=house.vision;$('#hos-house-founders-title').textContent=house.foundersTitle;$('#hos-house-founders').textContent=house.founders;$('#hos-house-approach').textContent=house.approach;
-  const founderPhoto=$('#hos-house-image');founderPhoto.hidden=!assets[house.image];if(assets[house.image]){const img=founderPhoto.querySelector('img');applyImage(img,assets[house.image],'90vw');img.alt=house.caption;founderPhoto.querySelector('figcaption').textContent=house.caption;}
+  const house=presentationFor(catalog.site,'house'),page=$('[data-page="house"]');page.querySelector('h1').textContent=house.title;page.querySelector('.hos-page-heading p').textContent=house.editorialIntro;
+  $('#hos-house-vision').textContent=house.origin;$('#hos-house-founders').textContent=house.foundingStory;$('#hos-house-approach').textContent=house.curation;
+  $('#hos-house-experience').textContent=house.experience;$('#hos-house-ambition').textContent=house.ambition;
   const making=presentationFor(catalog.site,'making'),process=$('[data-page="making"]');process.querySelector('h1').textContent=making.title;process.querySelector('.hos-page-heading p').textContent=making.intro;
   const steps=process.querySelector('.hos-process-steps');steps.replaceChildren();making.steps.forEach((step,i)=>{const card=el('div');card.dataset.reveal='';card.append(el('span','',String(i+1).padStart(2,'0')),el('h2','',step.title),el('p','',step.text));steps.append(card);});
   const processGallery=$('#hos-process-gallery');processGallery.replaceChildren();

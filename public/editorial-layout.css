@@ -621,3 +621,28 @@ html, body {overflow-x:clip;}
     color:#fff;
   }
 }
+
+/* The House: an editorial sequence, with artwork and artists leading the story. */
+#hos-concept .hos-house-editorial .hos-page-heading {max-width:1080px;}
+#hos-concept .hos-house-editorial .hos-page-heading>p {max-width:780px;font-size:clamp(18px,2vw,26px);line-height:1.6;}
+#hos-concept .hos-house-editorial .hos-house-lead {max-width:1080px;margin-bottom:clamp(36px,6vw,84px);}
+#hos-concept .hos-house-editorial .hos-house-lead img {width:100%;height:auto;}
+#hos-concept .hos-house-editorial .hos-house-section {max-width:1080px;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:start;gap:clamp(28px,5vw,80px);padding:clamp(28px,5vw,64px) 0;border-top:1px solid var(--hos-line);}
+#hos-concept .hos-house-editorial .hos-house-section>div+div {margin-top:0;max-width:none;}
+#hos-concept .hos-house-editorial .hos-house-section h2 {margin:10px 0 0;font-size:clamp(28px,3.3vw,45px);line-height:1.15;letter-spacing:-.035em;}
+#hos-concept .hos-house-editorial .hos-house-section p {font-size:clamp(16px,1.5vw,19px);line-height:1.8;}
+#hos-concept .hos-house-editorial .hos-house-with-image {align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+#hos-concept .hos-house-editorial .hos-house-with-image h2 {margin-bottom:24px;}
+#hos-concept .hos-house-editorial .hos-house-with-image figure {margin:0;min-width:0;}
+#hos-concept .hos-house-editorial .hos-house-with-image img {width:100%;height:auto;max-height:600px;object-fit:contain;}
+#hos-concept .hos-house-editorial figure figcaption {font-size:13px;color:var(--hos-muted);margin-top:10px;}
+#hos-concept .hos-house-editorial .hos-house-actions {display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:16px;}
+#hos-concept .hos-house-editorial .hos-house-actions .hos-text-link {margin-top:0;}
+#hos-concept .hos-house-editorial .hos-house-closing {padding-bottom:clamp(52px,8vw,110px);}
+@media(max-width:700px) {
+  #hos-concept .hos-house-editorial .hos-house-section {grid-template-columns:minmax(0,1fr);gap:18px;padding:32px 0;}
+  #hos-concept .hos-house-editorial .hos-house-with-image {gap:28px;}
+  #hos-concept .hos-house-editorial .hos-house-image-first>figure {grid-row:2;}
+  #hos-concept .hos-house-editorial .hos-house-with-image h2 {margin-bottom:16px;}
+  #hos-concept .hos-house-editorial .hos-house-closing {padding-bottom:52px;}
+}

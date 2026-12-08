@@ -107,6 +107,12 @@ for(const [engineName,engine] of engines) {
             assert.equal(await page.locator('#hos-home-collection-title').evaluate(el=>getComputedStyle(el).color),'rgb(36, 36, 36)');
             assert(await page.locator('#hos-page-navigation').isHidden(),'Home should not show Back');
           }
+          if(path==='/house') {
+            assert.equal(await page.locator('[data-page="house"] .hos-house-section').count(),5,'House editorial chapters must all be present');
+            assert.equal(await page.locator('[data-page="house"] #hos-house-image').count(),0,'Founder portrait must not appear on the House page');
+            for(const id of ['vision','founders','approach','experience','ambition'])assert((await page.locator('#hos-house-'+id).textContent()).trim().length>40,'House chapter copy missing: '+id);
+            assert.equal(await page.locator('[data-page="house"] figure img').count(),3,'House should use artist and workshop photographs');
+          }
           if(path.startsWith('/artists/')) {
             const profile=await page.evaluate(()=>({image:document.querySelector('.hos-artist-portrait').getBoundingClientRect(),copy:document.querySelector('.hos-artist-copy').getBoundingClientRect()}));
             if(width>700)assert(Math.abs((profile.image.top+profile.image.bottom-profile.copy.top-profile.copy.bottom)/2)<2,'Portrait and biography must share a vertical centre');
