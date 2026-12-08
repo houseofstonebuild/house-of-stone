@@ -741,3 +741,98 @@ body.hos-ar-open #hos-concept .hos-mobile-work-action {visibility:hidden;}
 #hos-concept .hos-ar-mobile-fallback {position:absolute;z-index:3;bottom:18px;left:50%;transform:translateX(-50%);white-space:nowrap;}
 #hos-concept .hos-ar-handoff #hos-ar-status {min-height:0;margin:10px 0;}
 @media(max-width:700px){#hos-concept .hos-ar-dialog.hos-ar-handoff {width:100vw;height:100dvh;}}
+
+
+/* Phone viewing: keep the artwork dominant while bringing photo navigation
+   and the next content into the initial viewport. Desktop is unaffected. */
+@media(max-width:700px){
+  #hos-concept [data-page="work"] {
+    --hos-mobile-canvas:clamp(208px,42vh,380px);
+    --hos-mobile-canvas:clamp(208px,42svh,380px);
+  }
+  #hos-concept .hos-work-breadcrumb {
+    margin:4px auto 0;min-height:44px;padding-left:42px;
+    gap:6px;font-size:10px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap;
+  }
+  #hos-concept .hos-work-breadcrumb #hos-work-breadcrumb-title {
+    min-width:0;overflow:hidden;text-overflow:ellipsis;
+  }
+  #hos-concept .hos-page-navigation.hos-work-navigation:not([hidden]) {
+    top:4px;width:36px;height:44px;
+  }
+  #hos-concept .hos-page-navigation.hos-work-navigation .hos-back {
+    width:36px;height:44px;min-height:44px;background:transparent;box-shadow:none;
+  }
+  #hos-concept [data-page="work"] > .hos-work-heading {
+    margin:8px auto 0;
+  }
+  #hos-concept [data-page="work"] > .hos-work-heading h1 {
+    font-size:clamp(29px,8vw,40px);margin:0 0 3px;line-height:1.12;
+  }
+  #hos-concept [data-page="work"] > .hos-work-heading .hos-work-byline {font-size:13px;line-height:1.5;}
+  #hos-concept [data-page="work"] > .hos-work-layout {
+    gap:18px;padding-top:12px;padding-bottom:24px;
+  }
+  #hos-concept [data-page="work"] .hos-work-photo {
+    grid-template-columns:minmax(0,1fr);gap:0;
+  }
+  #hos-concept [data-page="work"] .hos-work-photo #hos-work-view-modes {
+    gap:18px;margin:0 0 7px;padding:0 0 4px;
+  }
+  #hos-concept [data-page="work"] .hos-work-view-modes .hos-work-view-option[aria-pressed="true"]::after {bottom:-5px;}
+  #hos-concept [data-page="work"] .hos-work-primary-photo {
+    display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+    gap:0;
+  }
+  #hos-concept [data-page="work"] .hos-work-primary-photo[hidden] {display:none!important;}
+  #hos-concept [data-page="work"] .hos-work-photo-open {
+    grid-column:1/-1;grid-row:1;
+    height:var(--hos-mobile-canvas);aspect-ratio:auto;min-height:0;
+  }
+  #hos-concept [data-page="work"] .hos-gallery-navigation {
+    height:var(--hos-mobile-canvas);aspect-ratio:auto;
+  }
+  #hos-concept [data-page="work"] .hos-gallery-navigation button {
+    width:44px;height:44px;min-width:44px;min-height:44px;
+    border:0;background:rgba(255,255,255,.92);box-shadow:none;
+  }
+  #hos-concept [data-page="work"] .hos-gallery-navigation button:disabled {visibility:hidden;}
+  #hos-concept [data-page="work"] .hos-gallery-navigation #hos-gallery-count {
+    top:8px;bottom:auto;left:8px;transform:none;border:0;background:rgba(255,255,255,.88);padding:4px 6px;
+  }
+  #hos-concept [data-page="work"] .hos-photo-zoom-invite {
+    right:5px;bottom:5px;min-height:44px;min-width:44px;
+    background:rgba(255,255,255,.92);
+  }
+  #hos-concept [data-page="work"] .hos-gallery-dots {
+    grid-column:2;grid-row:2;min-height:22px;margin:0;gap:7px;
+  }
+  #hos-concept [data-page="work"] .hos-work-photo-caption {
+    grid-column:1;grid-row:2;font-size:11px;margin:0;line-height:1.5;
+  }
+  #hos-concept [data-page="work"] .hos-work-photo #hos-work-additional-images {
+    grid-column:1;grid-row:3;margin:0;padding:3px 0 4px;
+    gap:8px;max-width:100%;min-width:0;
+  }
+  #hos-concept [data-page="work"] .hos-work-photo #hos-work-additional-images[hidden] {display:none!important;}
+  #hos-concept [data-page="work"] .hos-work-photo .hos-photo-thumbnail {
+    flex:0 0 52px;width:52px;padding:0 0 3px;
+  }
+  #hos-concept [data-page="work"] .hos-work-photo .hos-photo-thumbnail img,
+  #hos-concept [data-page="work"] .hos-work-photo .hos-model-thumbnail .hos-model-tile-face {width:52px;height:54px;}
+  #hos-concept [data-page="work"] .hos-work-photo .hos-photo-thumbnail span {margin-top:2px;font-size:10px;line-height:1.25;}
+  #hos-concept [data-page="work"] .hos-work-photo #hos-work-ar-trigger:not([hidden]) {
+    margin:8px 0 0;min-height:44px;
+  }
+  #hos-concept [data-page="work"] .hos-work-details {padding:0;min-width:0;}
+  #hos-concept [data-page="work"] .hos-work-context {margin:7px 0 0;}
+  #hos-concept [data-page="work"] .hos-work-details #hos-work-short-specs:not([hidden]) {
+    margin:10px 0 15px;
+  }
+  #hos-concept [data-page="work"] #hos-work-inquiry {width:100%;justify-content:center;}
+  #hos-concept [data-page="work"] .hos-work-inquiry-note {margin:8px 0 16px;font-size:13px;}
+  #hos-concept [data-page="work"]:has(#hos-work-view-modes:not([hidden])) #hos-work-model {display:none;}
+}
+@media(max-width:700px) and (max-height:450px){
+  #hos-concept [data-page="work"] {--hos-mobile-canvas:220px;}
+}
