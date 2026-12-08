@@ -537,6 +537,10 @@ function renderArtist(artist) {
 }
 // Keep artwork exploration in normal document flow; only compact context stays visible.
 let workScrollUI,workScrollFrame=0;
+function placeWorkHeading(ui,desktop=window.matchMedia('(min-width:1001px)').matches){
+  if(desktop&&ui.heading.parentElement!==ui.details)ui.details.prepend(ui.heading);
+  else if(!desktop&&ui.heading.parentElement!==ui.page)ui.page.insertBefore(ui.heading,ui.layout);
+}
 function syncWorkScroll(){
   if(!workScrollUI||workScrollFrame)return;
   workScrollFrame=requestAnimationFrame(()=>{
@@ -546,8 +550,7 @@ function syncWorkScroll(){
     const headerBottom=Math.max(0,Math.round($('.hos-header').getBoundingClientRect().bottom));
     ui.page.style.setProperty('--hos-work-scroll-top',headerBottom+'px');
     const desktop=window.matchMedia('(min-width:1001px)').matches;
-    if(desktop&&ui.heading.parentElement!==ui.details)ui.details.prepend(ui.heading);
-    else if(!desktop&&ui.heading.parentElement!==ui.page)ui.page.insertBefore(ui.heading,ui.layout);
+    placeWorkHeading(ui,desktop);
     const layout=ui.layout.getBoundingClientRect(),button=ui.button.getBoundingClientRect();
     const footer=$('.hos-footer')?.getBoundingClientRect();
     const pastFooter=Boolean(footer&&footer.top<window.innerHeight);
@@ -582,6 +585,7 @@ function initializeWorkScroll(work){
     if('ResizeObserver' in window){const observer=new ResizeObserver(syncWorkScroll);for(const node of [layout,details,$('.hos-header')])observer.observe(node);}
   }
   const ui=workScrollUI;
+  placeWorkHeading(ui);
   ui.identity.textContent=ui.mobileTitle.textContent=work.title;
   ui.action.textContent=work.availability==='sold'?'Inquire about alternatives':'Inquire';
   ui.action.setAttribute('aria-label',button.getAttribute('aria-label')||button.textContent);
@@ -774,7 +778,7 @@ function route(path, shouldFocus = true) {
   if (shouldFocus) {
     window.scrollTo({ top:0, behavior:'instant' });
     const heading = $(`[data-page="${page}"] h1`); heading?.setAttribute('tabindex','-1'); heading?.focus({preventScroll:true});
-    pageAnimation = animateSurface($(`[data-page="${page}"]`));
+    pageAnimation = page==='work'?null:animateSurface($(`[data-page="${page}"]`));
   }
   observeReveals($(`[data-page="${page}"]`));
   syncHeader();syncWorkScroll();
