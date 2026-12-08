@@ -3,7 +3,7 @@ import { presentationFor, pageDescriptions } from './presentation.js';
 import { initializeGallery } from './gallery.js';
 import { applyWorkPhotography } from './work-photography.js';
 import { closerLookPhoto, closerLookCrop } from './closer-look.js';
-import { initializeRoomPreview, roomPreviewEligible } from './room-preview.js';
+import { initializeRoomPreview, roomPreviewEligible, roomPreviewMobileDevice } from './room-preview.js';
 const root = document.getElementById('hos-concept');
 const previewMode = location.pathname === '/admin/preview' || location.pathname.startsWith('/admin/preview/');
 const routePath = () => previewMode ? location.pathname.slice('/admin/preview'.length) || '/' : location.pathname;
@@ -644,7 +644,7 @@ function renderWork(work) {
   if(collectionForBreadcrumb){breadcrumbLink.textContent=collectionForBreadcrumb.name;breadcrumbLink.dataset.collection=collectionForBreadcrumb.id;breadcrumbLink.href=routeURL('/collections/'+collectionForBreadcrumb.slug);}
   $('#hos-work-overline').textContent=(collectionForBreadcrumb?.name ? collectionForBreadcrumb.name.toUpperCase()+' / ' : '')+'ORIGINAL STONE SCULPTURE';
   const modelLink=$('#hos-work-model');modelLink.hidden=!modelDefinition(work);modelLink.dataset.model=work.id;
-  const roomButton=$('#hos-work-ar-trigger');roomButton.hidden=!roomPreviewEligible(work,modelDefinition(work));
+  const roomButton=$('#hos-work-ar-trigger');roomButton.hidden=!roomPreviewEligible(work,modelDefinition(work));roomButton.textContent=roomPreviewMobileDevice()?'View in your space':'View in your space on mobile';
   const artistLink=$('#hos-work-artist');artistLink.textContent=activeArtist?.name || 'Artist details on inquiry';artistLink.dataset.artist=activeArtist?.id || '';artistLink.toggleAttribute('aria-disabled',!activeArtist);
   for(const [id,value] of [['year',work.yearMade],['dimensions',work.dimensions],['material',stoneLabel(work)],['acquisition',work.acquisitionMethod]]) {
     const node=$('#hos-work-'+id);node.textContent=value || '';if(node.parentElement)node.parentElement.hidden=!value;
