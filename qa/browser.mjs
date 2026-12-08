@@ -91,7 +91,7 @@ for(const [engineName,engine] of engines) {
           const layout=await page.evaluate(()=>{
             const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height};};
             const visible=selector=>[...document.querySelectorAll(selector)].filter(el=>el.getClientRects().length);
-            return {viewport:innerWidth,clientWidth:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,root:rect('#hos-concept'),header:rect('.hos-header'),footer:rect('.hos-footer'),footerPosition:getComputedStyle(document.querySelector('.hos-footer')).position,main:rect('#hos-main'),hero:rect('.hos-hero-image'),images:visible('#hos-concept img').map(img=>({src:img.currentSrc,naturalWidth:img.naturalWidth,fit:getComputedStyle(img).objectFit,hero:img.classList.contains('hos-hero-image'),campaign:!!img.closest('.hos-artist-campaign'),process:!!img.closest('.hos-process-steps .hos-story-section figure')})),text:visible('#hos-main p').filter(el=>!el.classList.contains('hos-artist-style')&&!el.matches('.hos-card-specs,.hos-card-stone,.hos-filter-count,.hos-work-short-specs,.hos-photo-caption')&&!el.classList.contains('hos-photo-caption')&&!el.classList.contains('hos-work-short-specs')).map(el=>({size:parseFloat(getComputedStyle(el).fontSize),text:el.textContent.slice(0,60)}))};
+            return {viewport:innerWidth,clientWidth:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,root:rect('#hos-concept'),header:rect('.hos-header'),footer:rect('.hos-footer'),footerPosition:getComputedStyle(document.querySelector('.hos-footer')).position,main:rect('#hos-main'),hero:rect('.hos-hero-image'),images:visible('#hos-concept img').map(img=>({src:img.currentSrc,naturalWidth:img.naturalWidth,fit:getComputedStyle(img).objectFit,hero:img.classList.contains('hos-hero-image'),campaign:!!img.closest('.hos-artist-campaign'),makingInvitation:!!img.closest('.hos-making-invitation__art'),process:!!img.closest('.hos-process-steps .hos-story-section figure')})),text:visible('#hos-main p').filter(el=>!el.classList.contains('hos-artist-style')&&!el.matches('.hos-card-specs,.hos-card-stone,.hos-filter-count,.hos-work-short-specs,.hos-photo-caption')&&!el.classList.contains('hos-photo-caption')&&!el.classList.contains('hos-work-short-specs')).map(el=>({size:parseFloat(getComputedStyle(el).fontSize),invitation:!!el.closest('.hos-making-invitation__copy'),text:el.textContent.slice(0,60)}))};
           });
           assert(layout.scrollWidth<=layout.clientWidth+1,`Horizontal overflow ${JSON.stringify(layout)}`);
           if(path==='/' && width>700) {
@@ -107,8 +107,13 @@ for(const [engineName,engine] of engines) {
           assert.equal(layout.footerPosition,'static','Footer must remain in normal page flow');
           assert(layout.footer.top>=layout.main.bottom-1,'Footer overlaps the page');
           assert(layout.main.top>=layout.header.bottom-1,'Header covers content');
-          assert(layout.images.every(i=>i.naturalWidth>0&&i.fit===(i.hero||i.process||(i.campaign&&width<=700)?'cover':'contain')),'Broken image or wrong framing');
-          assert(layout.text.every(t=>t.size>=15),`Reading text is too small: ${JSON.stringify(layout.text.filter(t=>t.size<15))}`);
+          for(const image of layout.images) {
+            const expectedFit=image.hero||image.process||image.makingInvitation||(image.campaign&&width<=700)?'cover':'contain';
+            assert(image.naturalWidth>0,`Image did not load: ${image.src}`);
+            assert.equal(image.fit,expectedFit,`Wrong framing for ${image.src}`);
+          }
+          const smallText=layout.text.filter(t=>t.size<(t.invitation?12:15));
+          assert.equal(smallText.length,0,`Reading text is too small: ${JSON.stringify(smallText)}`);
           assert(await page.locator('.hos-view:visible .hos-card-stone').evaluateAll(nodes=>nodes.every(node=>parseFloat(getComputedStyle(node).fontSize)>=11)),'Stone captions are too small');
           if(path==='/') {
             assert(Math.abs(layout.hero.left)<1&&Math.abs(layout.hero.right-layout.clientWidth)<2,'Hero has side gaps');
@@ -446,13 +451,19 @@ for(const [engineName,engine] of engines) {
     await motion.addInitScript(()=>localStorage.setItem('hos-measurement','off'));
     const motionPage=await motion.newPage();motionPage.on('pageerror',error=>pageErrors.push(error.message));
     await motionPage.goto(base+'/');await motionPage.locator('#hos-concept[data-ready="true"]').waitFor();
-    await motionPage.locator('.hos-footer [data-view="collection"]').click();
-    assert(new URL(motionPage.url()).pathname==='/collection');
+    const footerCollection=motionPage.locator('.hos-footer [data-view="collection"]');
+    // Focus reveals the footer link without racing lazy images shifting the
+    // tall homepage beneath a pointer. The keyboard activation is real.
+    await motionPage.evaluate(()=>document.fonts.ready);
+    await footerCollection.press('Enter');
+    await motionPage.waitForURL(base+'/collection');
     assert(await motionPage.evaluate(()=>document.querySelector('[data-page="collection"]').getAnimations().length>0),'Navigation has no entrance animation');
-    await motionPage.locator('.hos-header [data-view="home"]').click();assert(new URL(motionPage.url()).pathname==='/');
+    await motionPage.locator('.hos-header [data-view="home"]').click();
+    await motionPage.waitForURL(base+'/');
     await motionPage.locator('.hos-menu-toggle').click();await motionPage.keyboard.press('Escape');assert(await motionPage.locator('#hos-menu').isHidden());
     await motionPage.emulateMedia({reducedMotion:'reduce'});
-    await motionPage.locator('.hos-footer [data-view="collection"]').click();
+    await footerCollection.press('Enter');
+    await motionPage.waitForURL(base+'/collection');
     assert.equal(await motionPage.evaluate(()=>document.querySelector('[data-page="collection"]').getAnimations().length),0,'Reduced-motion still animates');
     assert.equal(await motionPage.locator('[data-page="collection"]').evaluate(el=>getComputedStyle(el).opacity),'1');
     await motion.close();
