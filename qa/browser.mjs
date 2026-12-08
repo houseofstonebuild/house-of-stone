@@ -37,6 +37,30 @@ for(const [engineName,engine] of engines) {
     let page=await context.newPage();
     page.on('pageerror',error=>pageErrors.push(error.message));
     page.on('response',r=>{if(r.url().startsWith(base)&&r.status()>=400)failedResponses.push({url:r.url(),status:r.status()});});
+    // Isolated touch/mobile emulation, plus viewport changes that model rotation
+    // and browser chrome resizing without reloading the homepage.
+    const touchContext=await browser.newContext({hasTouch:true,...(engineName==='firefox'?{}:{isMobile:true}),deviceScaleFactor:2,reducedMotion:'reduce',viewport:{width:390,height:844}});
+    await touchContext.addInitScript(()=>localStorage.setItem('hos-measurement','off'));
+    const touchPage=await touchContext.newPage();
+    await ready(touchPage);
+    await touchPage.evaluate(()=>document.fonts.ready.then(()=>true));
+    for(const [width,height] of [[320,568],[360,640],[375,667],[390,844],[430,932],[390,740],[390,844],[667,375],[844,390],[768,1024],[1024,768]]) {
+      await touchPage.setViewportSize({width,height});
+      await touchPage.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      const bounds=await touchPage.evaluate(()=>{
+        const rect=s=>document.querySelector(s).getBoundingClientRect();
+        const hero=rect('.hos-hero'),image=rect('.hos-hero-image'),title=rect('.hos-hero-copy h1'),action=rect('.hos-discover'),header=rect('.hos-header');
+        return {height:window.visualViewport?.height??innerHeight,width:document.documentElement.clientWidth,heroTop:hero.top,heroBottom:hero.bottom,imageBottom:image.bottom,imageLeft:image.left,imageRight:image.right,titleTop:title.top,titleBottom:title.bottom,actionTop:action.top,actionBottom:action.bottom,actionHeight:action.height,headerBottom:header.bottom,scrollWidth:document.documentElement.scrollWidth};
+      });
+      const label=engineName+' touch '+width+'x'+height;
+      assert(Math.abs(bounds.heroTop)<2&&Math.abs(bounds.heroBottom-bounds.height)<2,label+': hero must fill visible viewport');
+      assert(Math.abs(bounds.imageBottom-bounds.heroBottom)<2&&Math.abs(bounds.imageLeft)<2&&Math.abs(bounds.imageRight-bounds.width)<2,label+': photograph must cover hero edge to edge');
+      assert(bounds.titleTop>=bounds.headerBottom-1&&bounds.titleBottom<=bounds.actionTop+1,label+': title and controls must not overlap');
+      const clearance=height>=width?71:23;
+      assert(bounds.actionHeight>=44&&bounds.actionBottom<=bounds.height-clearance,label+': collection control must stay visible');
+      assert(bounds.scrollWidth<=bounds.width+1,label+': no horizontal overflow');
+    }
+    await touchContext.close();
     let checked=0;
     for(const [width,height] of sizes) {
       await page.setViewportSize({width,height});
@@ -79,9 +103,8 @@ for(const [engineName,engine] of engines) {
           if(path==='/') {
             assert(Math.abs(layout.hero.left)<1&&Math.abs(layout.hero.right-layout.clientWidth)<2,'Hero has side gaps');
             const portraitPhone=width<=700&&height>=width;
-            const expectedHeroHeight=portraitPhone?height*.88:height;
-            assert(Math.abs(layout.hero.top)<2&&Math.abs(layout.hero.bottom-expectedHeroHeight)<2,'Homepage hero must extend behind navigation and leave the mobile viewport buffer');
-            if(portraitPhone) {
+            assert(Math.abs(layout.hero.top)<2&&Math.abs(layout.hero.bottom-height)<2,'Homepage hero must fill the entire viewport behind navigation');
+            {
               const heroCopy=await page.evaluate(()=>{
                 const title=document.querySelector('.hos-hero-copy h1').getBoundingClientRect();
                 const action=document.querySelector('.hos-discover').getBoundingClientRect();
@@ -92,7 +115,7 @@ for(const [engineName,engine] of engines) {
               assert(heroCopy.titleTop>=heroCopy.headerBottom,'Mobile hero heading must clear the header');
               assert(heroCopy.titleBottom<=heroCopy.actionTop,'Mobile collection link must not overlap the heading');
               assert(heroCopy.actionHeight>=44&&heroCopy.actionBottom<=heroCopy.heroBottom-24,'Mobile collection link must have a full tap target and bottom clearance');
-              assert(heroCopy.actionBottom<=height-72,'Mobile collection link must clear browser controls');
+              if(portraitPhone)assert(heroCopy.actionBottom<=height-71,'Mobile collection link must clear browser controls');
             }
             assert.equal(await page.locator('#hos-home-chapters .hos-artist-chapter').count(),catalog.artists.length);
             assert.equal(await page.locator('#hos-home-chapters .hos-artist-campaign').count(),catalog.artists.length);

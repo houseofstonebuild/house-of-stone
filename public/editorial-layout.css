@@ -557,7 +557,9 @@
    collection and interior pages on the normal opaque gallery header. */
 #hos-concept [data-page="home"] .hos-hero {
   margin-top:calc(0px - var(--hos-header-height) - env(safe-area-inset-top));
+  height:100vh;
   height:100svh;
+  height:100dvh;
 }
 #hos-concept[data-hero-header="true"] .hos-header,
 :root[data-theme="light"] #hos-concept[data-hero-header="true"] .hos-header {
@@ -600,15 +602,17 @@
 html, body {overflow-x:clip;}
 #hos-concept {overflow-x:clip;}
 
-/* Portrait phones: leave a visible buffer above browser controls, while
-   retaining the edge-to-edge photograph and transparent navigation. */
-@media (max-width:700px) and (orientation:portrait) {
-  #hos-concept [data-page="home"] .hos-hero {
-    height:88vh;
-    height:88svh;
-  }
+/* Full-viewport hero on every screen. Clearance belongs inside the photograph,
+   not between the photograph and the edge of the viewport. */
+#hos-concept [data-page="home"] .hos-hero-copy {
+  padding-bottom:calc(42px + env(safe-area-inset-bottom,0px));
+  left:max(var(--hos-gutter),env(safe-area-inset-left,0px));
+  right:max(var(--hos-gutter),env(safe-area-inset-right,0px));
+}
+@media (max-width:700px) and (orientation:portrait), (pointer:coarse) and (orientation:portrait) {
   #hos-concept [data-page="home"] .hos-hero-copy {
-    padding:16px 0 calc(clamp(28px,5svh,44px) + env(safe-area-inset-bottom,0px));
+    padding:16px 0 calc(clamp(72px,12vh,112px) + env(safe-area-inset-bottom,0px));
+    padding-bottom:calc(clamp(72px,12svh,112px) + env(safe-area-inset-bottom,0px));
   }
   #hos-concept [data-page="home"] .hos-hero-copy h1 span:first-child {
     font-size:clamp(36px,11vw,56px);
@@ -621,7 +625,20 @@ html, body {overflow-x:clip;}
     color:#fff;
   }
 }
-
+@media (max-height:500px) and (orientation:landscape) {
+  #hos-concept [data-page="home"] .hos-hero-copy {
+    padding:8px 0 calc(24px + env(safe-area-inset-bottom,0px));
+  }
+  #hos-concept [data-page="home"] .hos-hero-copy .hos-discover {
+    flex-direction:row;
+    gap:12px;
+    margin-top:8px;
+    min-height:44px;
+  }
+  #hos-concept [data-page="home"] .hos-hero-copy .hos-discover-circle {
+    width:44px;height:44px;
+  }
+}
 /* The House: a concise identity page, led by the founding story. */
 #hos-concept .hos-house-editorial .hos-house-opening,
 #hos-concept .hos-house-editorial .hos-house-principles {width:calc(100% - var(--hos-gutter) - var(--hos-gutter));max-width:1160px;margin:0 auto;}
