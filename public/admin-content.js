@@ -1,4 +1,4 @@
-import {defaultPresentation} from './presentation.js';
+import {defaultPresentation,presentationFor} from './presentation.js';
 import {preparePhoto} from './media-upload.js';
 const $ = selector => document.querySelector(selector);
 const fields = $('#fields');
@@ -164,7 +164,7 @@ function render() {
 }
 function renderPageFields(site){
   for(const key of ['designers','collectors','house','making']){
-    const page=site.presentation[key] ||= structuredClone(defaultPresentation[key]);if(key==='house')for(const name of ['editorialIntro','origin','foundingStory','curation','experience','ambition'])page[name]??=defaultPresentation.house[name];const section=element('details',undefined,'page-content-editor');section.append(element('summary',key==='house'?'The House':key==='making'?'The Making':'For '+key));fields.append(section);
+    if(key==='house')site.presentation[key]=presentationFor(site,key);const page=site.presentation[key] ||= structuredClone(defaultPresentation[key]);const section=element('details',undefined,'page-content-editor');section.append(element('summary',key==='house'?'The House':key==='making'?'The Making':'For '+key));fields.append(section);
     const grid=element('div',undefined,'field-grid');section.append(grid);
     const pageFields=key==='house'?['title','editorialIntro','origin','foundingStory','curation','experience','ambition']:['title','intro','vision','foundersTitle','founders','approach','caption'];
     for(const name of pageFields)if(name in page)field(grid,page,name,key+' · '+name,{wide:true,multiline:!['title','foundersTitle'].includes(name),max:name==='title'?160:3000});

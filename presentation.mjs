@@ -1,9 +1,9 @@
-import { defaultPresentation } from './public/presentation.js';
+import { defaultPresentation, presentationFor } from './public/presentation.js';
 export function normalizePresentation(input, {field,photo,fail}) {
   if(input!==undefined&&(!input||typeof input!=='object'||Array.isArray(input)))fail('Invalid page content.');
   const result={};
   for(const [key,defaults] of Object.entries(defaultPresentation)){
-    const source=input?.[key]||{},page={};
+    const source=presentationFor({presentation:input},key),page={};
     for(const [name,value] of Object.entries(defaults)){
       if(name==='image')page.image=photo(source.image||'','the '+key+' page image',false);
       else if(name==='gallery'){

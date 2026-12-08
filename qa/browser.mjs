@@ -108,10 +108,13 @@ for(const [engineName,engine] of engines) {
             assert(await page.locator('#hos-page-navigation').isHidden(),'Home should not show Back');
           }
           if(path==='/house') {
-            assert.equal(await page.locator('[data-page="house"] .hos-house-section').count(),5,'House editorial chapters must all be present');
+            assert.equal(await page.locator('[data-page="house"] .hos-house-section').count(),2,'House story and closing sections must be present');
+            assert.equal(await page.locator('[data-page="house"] .hos-house-principles-grid article').count(),3,'House principles must be concise visual cards');
+            assert.equal(await page.locator('[data-page="house"] .hos-house-arrow svg').count(),4,'House links must use SVG arrows');
             assert.equal(await page.locator('[data-page="house"] #hos-house-image').count(),0,'Founder portrait must not appear on the House page');
             for(const id of ['vision','founders','approach','experience','ambition'])assert((await page.locator('#hos-house-'+id).textContent()).trim().length>40,'House chapter copy missing: '+id);
-            assert.equal(await page.locator('[data-page="house"] figure img').count(),3,'House should use artist and workshop photographs');
+            assert.equal(await page.locator('[data-page="house"] figure img').count(),4,'House should use artist, workshop and sculpture imagery');
+            assert((await page.locator('#hos-house-founders').textContent()).includes('the Zimbabwean perspective'),'Founding story should reflect the Zimbabwean perspective');
           }
           if(path.startsWith('/artists/')) {
             const profile=await page.evaluate(()=>({image:document.querySelector('.hos-artist-portrait').getBoundingClientRect(),copy:document.querySelector('.hos-artist-copy').getBoundingClientRect()}));
