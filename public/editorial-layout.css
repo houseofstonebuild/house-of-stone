@@ -622,27 +622,49 @@ html, body {overflow-x:clip;}
   }
 }
 
-/* The House: an editorial sequence, with artwork and artists leading the story. */
-#hos-concept .hos-house-editorial .hos-page-heading {max-width:1080px;}
-#hos-concept .hos-house-editorial .hos-page-heading>p {max-width:780px;font-size:clamp(18px,2vw,26px);line-height:1.6;}
-#hos-concept .hos-house-editorial .hos-house-lead {max-width:1080px;margin-bottom:clamp(36px,6vw,84px);}
-#hos-concept .hos-house-editorial .hos-house-lead img {width:100%;height:auto;}
-#hos-concept .hos-house-editorial .hos-house-section {max-width:1080px;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:start;gap:clamp(28px,5vw,80px);padding:clamp(28px,5vw,64px) 0;border-top:1px solid var(--hos-line);}
+/* The House: a concise identity page, led by the founding story. */
+#hos-concept .hos-house-editorial .hos-house-opening,
+#hos-concept .hos-house-editorial .hos-house-principles {width:calc(100% - var(--hos-gutter) - var(--hos-gutter));max-width:1160px;margin:0 auto;}
+#hos-concept .hos-house-editorial .hos-house-opening {display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(24px,5vw,80px);padding:clamp(30px,5vw,72px) 0 clamp(36px,5vw,68px);}
+#hos-concept .hos-house-editorial .hos-page-heading {width:100%;margin:0;padding:0;}
+#hos-concept .hos-house-editorial .hos-page-heading h1 {font-size:clamp(42px,5vw,76px);line-height:1.06;margin:14px 0 18px;}
+#hos-concept .hos-house-editorial .hos-page-heading>p {font-size:clamp(17px,1.7vw,23px);line-height:1.55;max-width:440px;}
+#hos-concept .hos-house-location,#hos-concept .hos-house-byline {font-size:12px;letter-spacing:.05em;color:var(--hos-muted);margin-top:20px;line-height:1.65;}
+#hos-concept .hos-house-editorial .hos-house-lead {width:100%;margin:0;}
+#hos-concept .hos-house-editorial .hos-house-lead img {width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;}
+#hos-concept .hos-house-editorial figure figcaption {font-size:12px;color:var(--hos-muted);margin-top:8px;line-height:1.45;}
+#hos-concept .hos-house-editorial .hos-house-section {max-width:1160px;display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(24px,6vw,88px);padding:clamp(30px,5vw,64px) 0;border-top:1px solid var(--hos-line);}
 #hos-concept .hos-house-editorial .hos-house-section>div+div {margin-top:0;max-width:none;}
-#hos-concept .hos-house-editorial .hos-house-section h2 {margin:10px 0 0;font-size:clamp(28px,3.3vw,45px);line-height:1.15;letter-spacing:-.035em;}
-#hos-concept .hos-house-editorial .hos-house-section p {font-size:clamp(16px,1.5vw,19px);line-height:1.8;}
-#hos-concept .hos-house-editorial .hos-house-with-image {align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
-#hos-concept .hos-house-editorial .hos-house-with-image h2 {margin-bottom:24px;}
-#hos-concept .hos-house-editorial .hos-house-with-image figure {margin:0;min-width:0;}
-#hos-concept .hos-house-editorial .hos-house-with-image img {width:100%;height:auto;max-height:600px;object-fit:contain;}
-#hos-concept .hos-house-editorial figure figcaption {font-size:13px;color:var(--hos-muted);margin-top:10px;}
-#hos-concept .hos-house-editorial .hos-house-actions {display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:16px;}
+#hos-concept .hos-house-editorial h2 {font-size:clamp(28px,3.3vw,45px);line-height:1.15;letter-spacing:-.035em;margin:10px 0 0;}
+#hos-concept .hos-house-editorial .hos-house-section p {font-size:clamp(15px,1.3vw,18px);line-height:1.7;}
+#hos-concept #hos-house-founders {white-space:pre-line;}
+#hos-concept .hos-house-editorial .hos-house-principles {border-top:1px solid var(--hos-line);padding:clamp(30px,5vw,64px) 0;}
+#hos-concept .hos-house-principles-heading {margin-bottom:26px;}
+#hos-concept .hos-house-principles-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px);}
+#hos-concept .hos-house-principles-grid article {display:flex;flex-direction:column;align-items:flex-start;min-width:0;}
+#hos-concept .hos-house-principles-grid figure {width:100%;margin:0 0 16px;}
+#hos-concept .hos-house-principles-grid img {width:100%;aspect-ratio:4/3;object-fit:contain;object-position:center;}
+#hos-concept .hos-house-principles-grid h3 {font-size:clamp(21px,2vw,28px);font-weight:400;line-height:1.25;margin:0 0 10px;}
+#hos-concept .hos-house-principles-grid p {font-size:15px;line-height:1.65;margin-bottom:14px;}
+#hos-concept .hos-house-principles-grid .hos-text-link {margin-top:auto;}
+#hos-concept .hos-house-editorial .hos-house-arrow {display:inline-flex;flex:none;}
+#hos-concept .hos-house-editorial .hos-house-actions {display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:16px;}
 #hos-concept .hos-house-editorial .hos-house-actions .hos-text-link {margin-top:0;}
-#hos-concept .hos-house-editorial .hos-house-closing {padding-bottom:clamp(52px,8vw,110px);}
+#hos-concept .hos-house-editorial .hos-house-closing {padding-bottom:clamp(48px,7vw,86px);}
 @media(max-width:700px) {
-  #hos-concept .hos-house-editorial .hos-house-section {grid-template-columns:minmax(0,1fr);gap:18px;padding:32px 0;}
-  #hos-concept .hos-house-editorial .hos-house-with-image {gap:28px;}
-  #hos-concept .hos-house-editorial .hos-house-image-first>figure {grid-row:2;}
-  #hos-concept .hos-house-editorial .hos-house-with-image h2 {margin-bottom:16px;}
-  #hos-concept .hos-house-editorial .hos-house-closing {padding-bottom:52px;}
+  #hos-concept .hos-house-editorial .hos-house-opening {grid-template-columns:minmax(0,1fr);gap:24px;padding:24px 0 32px;}
+  #hos-concept .hos-house-editorial .hos-house-section {grid-template-columns:minmax(0,1fr);gap:18px;padding:28px 0;}
+  #hos-concept .hos-house-byline {margin-top:12px;}
+  #hos-concept .hos-house-principles-grid {grid-template-columns:minmax(0,1fr);gap:26px;}
+  #hos-concept .hos-house-principles-grid article {display:grid;grid-template-columns:minmax(0,112px) minmax(0,1fr);column-gap:16px;align-items:start;padding-bottom:24px;border-bottom:1px solid var(--hos-line);}
+  #hos-concept .hos-house-principles-grid article:last-child {padding-bottom:0;border-bottom:0;}
+  #hos-concept .hos-house-principles-grid figure {grid-row:1 / span 3;margin:0;}
+  #hos-concept .hos-house-principles-grid img {aspect-ratio:4/5;}
+  #hos-concept .hos-house-principles-grid figcaption {font-size:11px;}
+  #hos-concept .hos-house-principles-grid h3 {font-size:20px;margin:0 0 6px;}
+  #hos-concept .hos-house-principles-grid p {margin:0 0 6px;}
+  #hos-concept .hos-house-principles-grid .hos-text-link {justify-self:start;gap:10px;font-size:13px;}
+}
+@media(max-width:360px) {
+  #hos-concept .hos-house-principles-grid article {grid-template-columns:minmax(0,86px) minmax(0,1fr);column-gap:12px;}
 }
