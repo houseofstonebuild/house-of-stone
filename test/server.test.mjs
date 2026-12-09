@@ -97,3 +97,59 @@ test('saved enquiries survive a server restart',async t=>{
   const second=createApp({dataDir,env,backgroundNotifications:false});assert.equal(second.db.prepare('SELECT count(*) AS n FROM inquiries').get().n,1);
   second.server.emit('close');rmSync(dataDir,{recursive:true,force:true});
 });
+
+test('private analytics handles exact boundaries, drill-down, and untracked inquiries',async t=>{
+  const f=await fixture(t);
+  const start=new Date(Date.now()-2*3600_000);start.setUTCMinutes(0,0,0);
+  const end=new Date(+start+3600_000), before=new Date(+start-60_000);
+  const event=f.db.prepare('INSERT INTO events VALUES (?,?,?,?,?,?,?,?,?,?,?)');
+  const put=(when, session, name, source, medium, campaign, referrer='') =>
+    event.run(randomUUID(),when.toISOString(),session,name,'work',name==='work_view'?'folded-light':'','',source,medium,campaign,referrer);
+  put(start,'story-one','page_view','instagram-story','social','december');
+  put(start,'story-one','page_view','instagram-story','social','december');
+  put(start,'story-one','work_view','instagram-story','social','december');
+  put(start,'other','page_view','instagram-story','social','other-campaign');
+  put(start,'untagged','page_view','','','','l.instagram.com');
+  put(before,'earlier','page_view','instagram-story','social','december');
+  put(end,'later','page_view','instagram-story','social','december');
+  // A saved inquiry can exist even when its visitor opted out of analytics.
+  const saved=await post(f,'/api/inquiries',enquiry({sessionId:'',attribution:{source:'instagram-story',medium:'social',campaign:'december'}}));
+  assert.equal(saved.status,201);
+  f.db.prepare('UPDATE inquiries SET created_at=?').run(start.toISOString());
+  const query=new URLSearchParams({start:start.toISOString(),end:end.toISOString()});
+  const url=f.base+'/api/admin/summary?';
+  assert.equal((await fetch(url+query)).status,401);
+  const get=async p=>{const r=await fetch(url+p,{headers:f.auth});assert.equal(r.status,200);return r.json();};
+  const summary=await get(query);
+  assert.equal(summary.unit,'hour');
+  assert.equal(summary.funnel[0].sessions,3);
+  assert.equal(summary.funnel[0].events,4);
+  assert.equal(summary.trend.length,1);
+  assert.deepEqual(summary.trend[0],{start:start.toISOString(),sessions:3,work_sessions:1,inquiries:1});
+  assert.deepEqual(summary.referrers,[{referrer:'l.instagram.com',sessions:1}]);
+  assert.equal(summary.works.find(w=>w.work_id==='folded-light').inquiries,1);
+  assert.equal(summary.comparison.sessions,1);
+  const filtered=await get(new URLSearchParams([...query,['source','instagram-story'],['medium','social'],['campaign','december']]));
+  assert.equal(filtered.funnel[0].sessions,1);
+  assert.equal(filtered.inquiries,1);
+  assert.deepEqual(filtered.sources,[{source:'instagram-story',medium:'social',campaign:'december',sessions:1,work_sessions:1,inquiries:1}]);
+  const untagged=await get(new URLSearchParams([...query,['source','']]));
+  assert.equal(untagged.funnel[0].sessions,1);
+  assert.equal(untagged.inquiries,0);
+  assert.equal((await get(new URLSearchParams({hours:'24'}))).unit,'hour');
+  assert.equal((await get(new URLSearchParams({days:'7'}))).unit,'day');
+  assert.equal((await get(new URLSearchParams({days:'90'}))).unit,'week');
+  for (const bad of [new URLSearchParams({hours:'3'}),new URLSearchParams({start:end.toISOString(),end:start.toISOString()}),new URLSearchParams({start:start.toISOString()}),new URLSearchParams({source:"x' OR 1=1"})]) {
+    assert.equal((await fetch(url+bad,{headers:f.auth})).status,400);
+  }
+});
+test('analytics keeps empty time intervals visible across days',async t=>{
+  const f=await fixture(t);
+  const end=new Date(Date.now()-24*3600_000);end.setUTCHours(0,0,0,0);
+  const start=new Date(+end-3*86400_000);
+  const query=new URLSearchParams({start:start.toISOString(),end:end.toISOString()});
+  const response=await fetch(f.base+'/api/admin/summary?'+query,{headers:f.auth});
+  const summary=await response.json();
+  assert.equal(summary.unit,'day');assert.equal(summary.trend.length,3);
+  assert(summary.trend.every(b=>b.sessions===0&&b.work_sessions===0&&b.inquiries===0));
+});

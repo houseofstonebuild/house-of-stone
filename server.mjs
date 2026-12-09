@@ -10,6 +10,7 @@ import { validateCatalog, homepageImage, publicCatalog } from './catalog.mjs';
 import {storeMedia,uploadedManifest} from './media.mjs';
 import {pageDescriptions} from './public/presentation.js';
 import { prepareFoundingCollection } from './founding-collection.mjs';
+import { analyticsOptions, analyticsSummary } from './analytics.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const PUBLIC = resolve(ROOT, 'public');
@@ -245,18 +246,7 @@ export function createApp(options = {}) {
       'Content-Length':body.length,...(acceptsGzip?{'Content-Encoding':'gzip'}:{})});
     res.end(body);
   }
-  function summary(days) {
-    const since = new Date(Date.now() - days * 86400000).toISOString();
-    const funnel = ['page_view', 'explore_click', 'work_view', 'inquiry_started', 'inquiry_submitted'].map(name => ({ name, sessions: db.prepare('SELECT count(DISTINCT session_hash) AS n FROM events WHERE name=? AND created_at>=?').get(name, since).n, events: db.prepare('SELECT count(*) AS n FROM events WHERE name=? AND created_at>=?').get(name, since).n }));
-    const works = JSON.parse(db.prepare('SELECT published FROM collection_state WHERE id=1').get().published).works.map(work => {
-      const views = db.prepare("SELECT count(*) AS views,count(DISTINCT session_hash) AS sessions FROM events WHERE name='work_view' AND work_id=? AND created_at>=?").get(work.id, since);
-      return { work_id:work.id, title:work.title, ...views, inquiries:db.prepare('SELECT count(*) AS n FROM inquiries WHERE work_id=? AND created_at>=?').get(work.id,since).n };
-    }).filter(work => work.views || work.inquiries).sort((a,b) => b.inquiries-a.inquiries || b.views-a.views);
-    const sources = db.prepare("SELECT coalesce(nullif(source,''),'Direct / unknown') AS source, count(DISTINCT session_hash) AS sessions FROM events WHERE name='page_view' AND created_at>=? GROUP BY source ORDER BY sessions DESC").all(since);
-    const modelActivity = Object.fromEntries(['model_view','model_interaction'].map(name=>[name,db.prepare('SELECT count(DISTINCT session_hash) AS n FROM events WHERE name=? AND created_at>=?').get(name,since).n]));
-    const photoActivity={sessions:db.prepare("SELECT count(DISTINCT session_hash) AS n FROM events WHERE name='photo_view' AND created_at>=?").get(since).n};
-    return { days, funnel, works, sources, modelActivity, photoActivity, inquiries: db.prepare('SELECT count(*) AS n FROM inquiries WHERE created_at>=?').get(since).n, emailConfigured, indexing, definition: 'Sessions are browser visits, not verified people. One session can skip steps. Bots and repeat visitors can affect counts.' };
-  }
+
   function pageMeta(path, content = catalog) {
     const labels = { '/':'Zimbabwean stone sculpture', '/collection':'The collection', '/artists':'The artists', '/making':'The making', '/designers':'For designers', '/collectors':'For collectors', '/house':'The house', '/privacy':'Privacy' };
     if (labels[path]) return { title: `${labels[path]} | House of Mabwe`, description: pageDescriptions[path==='/'?'home':path.slice(1)] || content.site.description, image: homepageImage(content) };
@@ -401,8 +391,9 @@ export function createApp(options = {}) {
         return;
       }
       if (req.method === 'GET' && path === '/api/admin/summary') {
-        const days = Math.min(365, Math.max(1, Number(url.searchParams.get('days')) || 30));
-        return send(res, 200, summary(Math.floor(days)));
+        const selection = analyticsOptions(url.searchParams);
+        if (!selection) throw new HttpError(400, 'Invalid analytics range or campaign filter.');
+        return send(res, 200, {...analyticsSummary(db, catalog.works, selection), emailConfigured, indexing});
       }
       if (req.method === 'GET' && path === '/api/admin/inquiries') {
         return send(res, 200, db.prepare('SELECT id,created_at,name,email,interest,message,topic,work_id,artist_id,source,medium,campaign,notification FROM inquiries ORDER BY created_at DESC LIMIT 500').all());
