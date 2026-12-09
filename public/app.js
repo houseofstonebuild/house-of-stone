@@ -348,7 +348,15 @@ function renderPresentation(){
     const page=$(`[data-page="${key}"]`),content=presentationFor(catalog.site,key);
     page.querySelector('h1').textContent=content.title;page.querySelector('.hos-page-heading p').textContent=content.intro;
     const img=page.querySelector('.hos-editorial-image img'),campaign=editorial.pageBanners?.[key],bannerSource=campaign?.source||assets[content.image],caption=campaign?.caption||content.caption;if(bannerSource){applyImage(img,bannerSource,'90vw');img.alt=caption;}page.querySelector('figcaption').textContent=caption;
-    const homeBanner=$('.hos-home-services .hos-summary-photo[data-view="'+key+'"] img') || $('.hos-summary-photo[data-view="'+key+'"] img');if(homeBanner&&bannerSource){applyImage(homeBanner,bannerSource,'(max-width:700px) 100vw, 50vw');homeBanner.alt=caption;}
+    const homeBanner=$('.hos-home-services .hos-summary-photo[data-view="'+key+'"] img') || $('.hos-summary-photo[data-view="'+key+'"] img');
+    if(homeBanner){
+      const settingWorkId=homeBanner.dataset.workSetting;
+      const homeSource=settingWorkId
+        ? editorial.workSettings?.[settingWorkId]?.source || homeBanner.getAttribute('src')
+        : bannerSource;
+      if(homeSource)applyImage(homeBanner,homeSource,'(max-width:700px) 100vw, 50vw');
+      if(!settingWorkId && homeSource)homeBanner.alt=caption;
+    }
     const steps=page.querySelector('.hos-service-grid');steps.replaceChildren();content.steps.forEach((step,i)=>{const card=el('div');card.dataset.reveal='';card.append(el('div','hos-eyebrow',String(i+1).padStart(2,'0')),el('h2','',step.title),el('p','',step.text));steps.append(card);});
     const faq=page.querySelector('.hos-service-questions');faq.replaceChildren(el('h2','','A few practical questions'));
     for(const question of content.questions){const item=el('details'),summary=el('summary','',question.title);item.append(summary,el('p','',question.text));faq.append(item);}
