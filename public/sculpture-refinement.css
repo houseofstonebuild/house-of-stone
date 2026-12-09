@@ -168,6 +168,7 @@ body.hos-ar-open {overflow:hidden;}
   display:block;width:100%;height:100%;object-fit:contain;background:transparent;
 }
 #hos-concept [data-page="work"] .hos-gallery-slide[data-kind="interior"] img {object-fit:cover;object-position:center;}
+#hos-concept [data-page="work"] .hos-gallery-slide[data-kind="interior"] img[src*="hos-queen-mother-space-"] {object-position:right center;}
 #hos-concept [data-page="work"] .hos-gallery-dots {display:none;}
 #hos-concept [data-page="work"] .hos-photo-zoom-invite {
   right:12px;
