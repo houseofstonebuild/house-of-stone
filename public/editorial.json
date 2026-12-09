@@ -104,6 +104,24 @@
     }
   },
   "workScenes": {
+    "hos-queen-mother": {
+      "source": "/assets/hos-queen-mother-front-v1.webp",
+      "scenes": [
+        {
+          "source": "/assets/hos-queen-mother-space-v5-1536.webp",
+          "label": "Prewar apartment"
+        }
+      ]
+    },
+    "zsa-009": {
+      "source": "/assets/zsa-009-studio-front-v2.webp",
+      "scenes": [
+        {
+          "source": "/assets/zsa-009-space-v1-1536.webp",
+          "label": "Executive office"
+        }
+      ]
+    },
     "zsa-028": {
       "source": "/assets/zsa-028-studio-front-v2.webp",
       "scenes": [
@@ -427,8 +445,8 @@
   },
   "workSettings": {
     "hos-queen-mother": {
-      "source": "/assets/hos-queen-mother-space-v4-1536.webp",
-      "label": "An apartment sitting room"
+      "source": "/assets/hos-queen-mother-space-v5-1536.webp",
+      "label": "A prewar apartment"
     },
     "zsa-009": {
       "source": "/assets/zsa-009-space-v1-1536.webp",
