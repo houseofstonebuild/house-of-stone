@@ -34,14 +34,11 @@ try{
    await banner.scrollIntoViewIfNeeded();await img.evaluate(n=>n.decode());
    assert((await img.getAttribute('src')).includes('campaign-v'));
    const geometry=await banner.evaluate(n=>{const r=n.getBoundingClientRect();return {left:r.left,width:r.width,height:r.height,viewport:innerWidth};});
-   const expectedWidth=width<=700?geometry.viewport:Math.min(geometry.viewport,height*1.02);
-   assert(Math.abs(geometry.width-expectedWidth)<2,'Collection banners share a viewport-capped width on desktop');
-   assert(Math.abs(geometry.left-(geometry.viewport-geometry.width)/2)<2,'Banner is centered');
-   assert(Math.abs(geometry.width/geometry.height-(width<=700?.75:1.5))<.02);
-   if(width>700){
-    assert(geometry.height<=height*.68+2,'Collection banners occupy at most 68% of the screen height');
-    assert.equal(await img.evaluate(n=>getComputedStyle(n).objectFit),'contain','Keep the entire sculpture in frame');
-   }
+   assert(Math.abs(geometry.left)<2 && Math.abs(geometry.width-geometry.viewport)<2,'Collection banners run from edge to edge');
+   const expectedHeight=width<=700
+    ? geometry.viewport*4/3
+    : Math.min(geometry.viewport*2/3,Math.max(geometry.viewport*.51,height*.68));
+   assert(Math.abs(geometry.height-expectedHeight)<2,'Collection banners share a responsive height');
    const heading=await title.evaluate(n=>n.getBoundingClientRect().bottom),top=await banner.evaluate(n=>n.getBoundingClientRect().top);assert(heading<=top);
    assert.equal(await chapter.locator('.hos-visual-modes,[data-model-stage]').count(),0);
    const grid=chapter.locator('.hos-equal-works');
@@ -63,6 +60,6 @@ try{
  }
  for(const c of catalog.collections){await page.goto(origin+'/collections/'+c.slug);await page.locator('#hos-concept[data-ready="true"]').waitFor();assert.equal(await page.locator('#hos-category-content .hos-visual-modes,#hos-category-content [data-model-stage]').count(),0);}
  const star=catalog.works.find(w=>w.id===catalog.collections[0].starWorkId);await page.goto(origin+'/works/'+star.slug);await page.locator('#hos-concept[data-ready="true"]').waitFor();assert.equal(await page.locator('#hos-work-model').isVisible(),false,'A replaced sculpture photograph must not inherit the reference model approval');
- console.log('Interior banners and mobile carousel passed: five sources, title-first order, viewport-capped uncropped desktop and edge-to-edge portrait mobile.');
+ console.log('Interior banners and mobile carousel passed: five sources, title-first order, edge-to-edge framing at desktop and mobile sizes.');
 }finally{await browser?.close();await new Promise(r=>app.server.close(r));rmSync(dataDir,{recursive:true,force:true});}
 
