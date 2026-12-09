@@ -19,8 +19,8 @@ try{
  await page.addInitScript(()=>localStorage.setItem('hos-measurement','off'));
  const out=new URL('../test-results/interiors/',import.meta.url);mkdirSync(out,{recursive:true});
  const catalog=await(await fetch(origin+'/content.json')).json();
- for(const width of [320,390,1440]){
-  await page.setViewportSize({width,height:1000});await page.goto(origin);
+ for(const [width,height] of [[320,1000],[390,1000],[1440,900],[1920,1080]]){
+  await page.setViewportSize({width,height});await page.goto(origin);
   await page.locator('#hos-concept[data-ready="true"]').waitFor();
   const jumps=page.locator('#hos-home-collection-index .hos-collection-jumps');
   const row=await jumps.locator('a').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {top:r.top,left:r.left,right:r.right};}));
@@ -34,8 +34,14 @@ try{
    await banner.scrollIntoViewIfNeeded();await img.evaluate(n=>n.decode());
    assert((await img.getAttribute('src')).includes('campaign-v'));
    const geometry=await banner.evaluate(n=>{const r=n.getBoundingClientRect();return {left:r.left,width:r.width,height:r.height,viewport:innerWidth};});
-   assert(Math.abs(geometry.left)<2);assert(Math.abs(geometry.width-geometry.viewport)<2);
-   assert(Math.abs(geometry.width/geometry.height-(width<700?.75:1.5))<.02);
+   const expectedWidth=width<=700?geometry.viewport:Math.min(geometry.viewport,height*1.02);
+   assert(Math.abs(geometry.width-expectedWidth)<2,'Collection banners share a viewport-capped width on desktop');
+   assert(Math.abs(geometry.left-(geometry.viewport-geometry.width)/2)<2,'Banner is centered');
+   assert(Math.abs(geometry.width/geometry.height-(width<=700?.75:1.5))<.02);
+   if(width>700){
+    assert(geometry.height<=height*.68+2,'Collection banners occupy at most 68% of the screen height');
+    assert.equal(await img.evaluate(n=>getComputedStyle(n).objectFit),'contain','Keep the entire sculpture in frame');
+   }
    const heading=await title.evaluate(n=>n.getBoundingClientRect().bottom),top=await banner.evaluate(n=>n.getBoundingClientRect().top);assert(heading<=top);
    assert.equal(await chapter.locator('.hos-visual-modes,[data-model-stage]').count(),0);
    const grid=chapter.locator('.hos-equal-works');
@@ -57,6 +63,6 @@ try{
  }
  for(const c of catalog.collections){await page.goto(origin+'/collections/'+c.slug);await page.locator('#hos-concept[data-ready="true"]').waitFor();assert.equal(await page.locator('#hos-category-content .hos-visual-modes,#hos-category-content [data-model-stage]').count(),0);}
  const star=catalog.works.find(w=>w.id===catalog.collections[0].starWorkId);await page.goto(origin+'/works/'+star.slug);await page.locator('#hos-concept[data-ready="true"]').waitFor();assert.equal(await page.locator('#hos-work-model').isVisible(),false,'A replaced sculpture photograph must not inherit the reference model approval');
- console.log('Interior banners and mobile carousel passed: five sources, title-first order, landscape desktop and edge-to-edge portrait mobile.');
+ console.log('Interior banners and mobile carousel passed: five sources, title-first order, viewport-capped uncropped desktop and edge-to-edge portrait mobile.');
 }finally{await browser?.close();await new Promise(r=>app.server.close(r));rmSync(dataDir,{recursive:true,force:true});}
 
