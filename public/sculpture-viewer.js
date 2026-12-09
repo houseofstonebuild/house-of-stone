@@ -4,6 +4,9 @@ import {MeshoptDecoder} from './vendor/meshopt_decoder.js';
 import {stoneSurfaceGLSL} from './stone-surface.js';
 
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+// Orbit nearly pole-to-pole without crossing the camera's up-vector singularity.
+const orbitLimit=Math.PI/2-.01;
+const clampPitch=value=>clamp(value,-orbitLimit,orbitLimit);
 const stoneNoise=`
 varying vec3 vStonePosition;
 float stoneHash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
@@ -98,7 +101,11 @@ export function initializeViewer({root,models,works,onInteraction,reviewMode=fal
       canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);
       for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,pointerUp);
       canvas.addEventListener('wheel',event=>{
-        if(active!==dialogHost)return;event.preventDefault();zoom=clamp(zoom*Math.exp(-event.deltaY*.001),.65,1.8);interacted();refresh();
+        if(!active||contextLost)return;event.preventDefault();
+        const view=active===dialogHost?{zoom}:inlineView(active);
+        view.zoom=clamp(view.zoom*Math.exp(-event.deltaY*.001),.65,1.8);
+        if(active===dialogHost)zoom=view.zoom;
+        interacted();refresh();
       },{passive:false});
       canvas.addEventListener('keydown',event=>{
         if(!active)return;
@@ -174,12 +181,13 @@ export function initializeViewer({root,models,works,onInteraction,reviewMode=fal
       trimModels(id);host.dataset.modelCacheSize=String(scenes.size);
       host.dataset.loadedModel=id;host.append(renderer.domElement);
       renderer.domElement.tabIndex=0;
-      renderer.domElement.setAttribute('aria-label',host===dialogHost?`${dialogTitle.textContent}. Arrow keys rotate, plus and minus zoom, Home resets.`:`3D view of ${models[host.dataset.modelId].title}. Drag or use arrow keys to rotate. Home resets.`);
-      renderer.domElement.style.touchAction=host===dialogHost?'none':'pan-y pinch-zoom';
+      renderer.domElement.setAttribute('aria-label',host===dialogHost?`${dialogTitle.textContent}. Arrow keys rotate, plus and minus zoom, Home resets.`:`3D view of ${models[host.dataset.modelId].title}. Drag in any direction or use arrow keys to rotate. Pinch, scroll or use plus and minus to zoom. Home resets.`);
+      // A gesture starting on the canvas belongs to the model, not the page.
+      renderer.domElement.style.touchAction='none';
       host.querySelector('.hos-3d-poster').hidden=true;const snapshot=host.querySelector('.hos-3d-snapshot');if(snapshot)snapshot.hidden=true;
       host.dataset.modelState='ready';
       host.setAttribute('aria-busy','false');if(host===dialogHost&&loadingIndicator)loadingIndicator.hidden=true;
-      statusFor(host).textContent=host===dialogHost?'Drag to rotate · Pinch or use the controls to zoom':'Drag to rotate';
+      statusFor(host).textContent=host===dialogHost?'Drag to rotate · Pinch or use the controls to zoom':'Drag to rotate · Pinch to zoom';
       if(host===dialogHost)controls.forEach(button=>button.disabled=false);
       refresh();
     } catch {
@@ -211,34 +219,33 @@ export function initializeViewer({root,models,works,onInteraction,reviewMode=fal
   function interacted(){const id=active?.dataset.modelId;if(id&&!countedInteractions.has(id)){countedInteractions.add(id);onInteraction?.(id);}}
   function pointerDown(event) {
     if(!active||contextLost||event.button!==0)return;
-    if(active!==dialogHost && pointers.size)return;
+    if(pointers.size>=2)return;
+    event.preventDefault();
     renderer.domElement.setPointerCapture(event.pointerId);
-    pointers.set(event.pointerId,{x:event.clientX,y:event.clientY,startX:event.clientX,startY:event.clientY,dragging:false});
-    if(active===dialogHost && pointers.size===2){const [a,b]=[...pointers.values()];pinchDistance=Math.hypot(a.x-b.x,a.y-b.y);}
+    pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    if(pointers.size===2){const [a,b]=[...pointers.values()];pinchDistance=Math.hypot(a.x-b.x,a.y-b.y);}
   }
   function pointerMove(event) {
     if(!active||!pointers.has(event.pointerId))return;
     const previous=pointers.get(event.pointerId),dx=event.clientX-previous.x,dy=event.clientY-previous.y;
-    const touchInline=active!==dialogHost && event.pointerType==='touch';
-    if(touchInline && !previous.dragging){
-      const x=Math.abs(event.clientX-previous.startX),y=Math.abs(event.clientY-previous.startY);
-      if(x<6 || x<=y)return;
-    }
-    pointers.set(event.pointerId,{...previous,x:event.clientX,y:event.clientY,dragging:true});
-    if(active===dialogHost){
-      if(pointers.size===2){const [a,b]=[...pointers.values()],distance=Math.hypot(a.x-b.x,a.y-b.y);if(pinchDistance>0)zoom=clamp(zoom*distance/pinchDistance,.65,1.8);pinchDistance=distance;}
-      else {yaw+=dx*.009;pitch=clamp(pitch+dy*.006,-.18,.9);}
+    event.preventDefault();
+    pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    const view=active===dialogHost?{yaw,pitch,zoom}:inlineView(active);
+    if(pointers.size===2){
+      const [a,b]=[...pointers.values()],distance=Math.hypot(a.x-b.x,a.y-b.y);
+      if(pinchDistance>0)view.zoom=clamp(view.zoom*distance/pinchDistance,.65,1.8);
+      pinchDistance=distance;
     }else{
-      const view=inlineView(active);view.yaw+=dx*.009;
-      if(!touchInline)view.pitch=clamp(view.pitch+dy*.006,-.18,.9);
+      view.yaw+=dx*.009;view.pitch=clampPitch(view.pitch+dy*.006);
     }
+    if(active===dialogHost){yaw=view.yaw;pitch=view.pitch;zoom=view.zoom;}
     if(Math.abs(dx)+Math.abs(dy)>0)interacted();refresh();
   }
   function pointerUp(event){pointers.delete(event.pointerId);pinchDistance=0;refresh();}
   function control(action) {
     if(!active||contextLost)return;
     const view=active===dialogHost?{yaw,pitch,zoom}:inlineView(active);
-    if(action==='left')view.yaw-=.24;if(action==='right')view.yaw+=.24;if(action==='up')view.pitch=clamp(view.pitch+.14,-.18,.9);if(action==='down')view.pitch=clamp(view.pitch-.14,-.18,.9);
+    if(action==='left')view.yaw-=.24;if(action==='right')view.yaw+=.24;if(action==='up')view.pitch=clampPitch(view.pitch+.14);if(action==='down')view.pitch=clampPitch(view.pitch-.14);
     if(action==='in')view.zoom=clamp(view.zoom*1.16,.65,1.8);if(action==='out')view.zoom=clamp(view.zoom/1.16,.65,1.8);
     if(action==='reset'){view.yaw=active===dialogHost?-.3:0;view.pitch=0;view.zoom=1;}
     if(active===dialogHost){yaw=view.yaw;pitch=view.pitch;zoom=view.zoom;}
